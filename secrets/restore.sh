@@ -12,19 +12,31 @@ source "$DOTFILES_DIR/secrets/common.sh"
 
 command -v age >/dev/null 2>&1 || { aviso "age nao instalado, credenciais nao restauradas"; exit 0; }
 
+# BatchMode: numa instalacao nova o ssh pararia perguntando se confia no github.com.
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15}"
+
 if [[ ! -d $PRIVADO/.git ]]; then
-    git clone --quiet "$REPO_PRIVADO" "$PRIVADO" 2>/dev/null \
-        || { aviso "nao consegui clonar $REPO_PRIVADO; credenciais ficam pra depois"; exit 0; }
-    ok "secret-keys clonado"
+    if git clone --quiet "$REPO_PRIVADO" "$PRIVADO" 2>/dev/null; then
+        ok "secret-keys clonado"
+    else
+        aviso "nao consegui clonar $REPO_PRIVADO; tento a copia do pendrive"
+    fi
 else
     git -C "$PRIVADO" pull --quiet --ff-only 2>/dev/null || true
 fi
 
 cifrado="$PRIVADO/segredos.tar.age"
-[[ -f $cifrado ]] || { aviso "$cifrado nao existe, nada a restaurar"; exit 0; }
+montar_pendrive || true
+# Maquina zerada nao clona o repo privado: a chave SSH que ele pede esta dentro do proprio
+# cofre. Por isso o pendrive leva, ao lado da chave.txt, uma copia do segredos.tar.age.
+if [[ ! -f $cifrado && -n $CHAVE && -f ${CHAVE%/*}/segredos.tar.age ]]; then
+    cifrado="${CHAVE%/*}/segredos.tar.age"
+    ok "cofre lido do pendrive $ROTULO_PENDRIVE"
+fi
+[[ -f $cifrado ]] || { aviso "sem segredos.tar.age no repo nem no pendrive, nada a restaurar"; exit 0; }
 
 chave_usada=""
-if montar_pendrive && [[ -f $CHAVE ]]; then
+if [[ -n $CHAVE && -f $CHAVE ]]; then
     chave_usada="$CHAVE"
     ok "chave lida do pendrive $ROTULO_PENDRIVE"
 elif [[ -f $PRIVADO/chave.txt.age ]]; then
