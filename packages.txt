@@ -134,6 +134,7 @@ uv
 android-tools
 android-udev
 jdk17-openjdk
+jdk21-openjdk
 scrcpy
 
 [repo-oficial:banco-infra]
