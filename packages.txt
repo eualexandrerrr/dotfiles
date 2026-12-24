@@ -1,8 +1,6 @@
 # Um pacote por linha. Seções [repo-oficial:*] vão pro pacman, [aur] vai pro paru.
 #
-# Este arquivo é a BASE: o que vale pra qualquer desktop. Os pacotes de cada desktop moram
-# em packages/<de>.txt (kde, gnome, xfce, hyprland) e o install.sh instala só o escolhido.
-# Pacote que serve a mais de um desktop fica aqui, não lá.
+# O desktop (KDE Plasma) mora em packages/kde.txt.
 
 [repo-oficial:base]
 ntfs-3g
@@ -18,8 +16,6 @@ git
 jq
 inter-font
 ldns
-mtools
-swtpm
 less
 man-db
 man-pages
@@ -42,14 +38,11 @@ linux-zen
 linux-firmware
 linux-zen-headers
 mesa
-vulkan-radeon
 nvidia-open-dkms
 nvidia-settings
 nvidia-utils
 vulkan-icd-loader
 
-# Wayland e Qt cru, sem Plasma: qualquer desktop Wayland precisa destes, inclusive os que
-# nem usam Qt (app solto usa). O que e de Plasma mesmo esta em packages/kde.txt.
 [repo-oficial:wayland]
 xdg-desktop-portal-gtk
 qt6-wayland
@@ -145,18 +138,8 @@ scrcpy
 
 [repo-oficial:banco-infra]
 cloudflared
-ddcutil
-dnsmasq
-libvirt
-virt-viewer
 mariadb
 mariadb-clients
-qemu-full
-virt-manager
-# Vypr (vm/vypr.sh): janela nativa por aplicacao da VM, compilado do fork com SDL3.
-sdl3
-ninja
-vulkan-headers
 
 [repo-oficial:painel-segundo-monitor]
 # RicePanel nativo (12/09/2026): musica pelo MPRIS, historico do Chrome, video do navegador
@@ -168,7 +151,6 @@ gst-plugins-good
 gst-libav
 gst-plugin-va
 yt-dlp
-python-pywayland
 # A Estacao do RicePanel (consoles do txAdmin, Dev, Monitor) segue no electron do proprio
 # node_modules, nao no pacote do sistema; o Mirante e o binario em Rust do ricepanel.service.
 lm_sensors
@@ -191,7 +173,6 @@ lib32-mangohud
 mangohud
 mesa-utils
 nvme-cli
-radeontop
 smartmontools
 stress-ng
 vkmark
@@ -199,7 +180,6 @@ vulkan-tools
 wayland-utils
 
 [aur]
-looking-glass
 android-studio
 bun-bin
 claude-code

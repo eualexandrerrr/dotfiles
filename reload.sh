@@ -16,7 +16,7 @@ log()   { printf '\n%s==>%s %s\n' "$BLU" "$END" "$*"; }
 ok()    { printf '%s  ok%s %s\n' "$GRN" "$END" "$*"; }
 falha() { printf '%s  !!%s %s\n' "$YEL" "$END" "$*" >&2; FALHAS+=("$*"); }
 
-# Fora da sessao grafica (tty, ssh, hook do libvirt) o systemctl --user e o qdbus nao acham
+# Fora da sessao grafica (tty, ssh) o systemctl --user e o qdbus nao acham
 # o barramento; sem isto tudo aqui falha com "Failed to connect to bus".
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"

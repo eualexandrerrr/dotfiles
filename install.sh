@@ -4,9 +4,6 @@
 #
 #   SKIP_NVIDIA=1 ./install.sh    força pular driver e parâmetros de kernel
 #   (sem a variável, detecta pelo PCI: sem placa NVIDIA = pula sozinho)
-#
-#   ./install.sh --de=gnome       instala esse desktop sem perguntar (ou DE=gnome ./install.sh)
-#   (sem isso, pergunta; sem terminal interativo, assume kde)
 
 set -uo pipefail
 
@@ -14,12 +11,6 @@ DOTFILES_REPO="${DOTFILES_REPO:-https://github.com/eualexandrerrr/dotfiles.git}"
 DOTFILES_BRANCH="${DOTFILES_BRANCH:-main}"
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
-for arg in "$@"; do
-    case "$arg" in
-        --de=*) DE="${arg#--de=}" ;;
-        *) printf 'uso: %s [--de=kde|gnome|xfce|hyprland]\n' "$0" >&2; exit 1 ;;
-    esac
-done
 # Sem SKIP_NVIDIA na chamada, decide pelo hardware: vendor 0x10de em algum device PCI = NVIDIA.
 if [[ -z ${SKIP_NVIDIA:-} ]]; then
     if grep -qsx 0x10de /sys/bus/pci/devices/*/vendor 2>/dev/null; then SKIP_NVIDIA=0; else SKIP_NVIDIA=1; fi
@@ -33,10 +24,6 @@ RED=$'\e[1;31m'; GRN=$'\e[1;32m'; YEL=$'\e[1;33m'; BLU=$'\e[1;34m'; BLD=$'\e[1m'
 LOGDIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
 mkdir -p "$LOGDIR"
 LOGFILE="${LOGFILE:-$LOGDIR/install.log}"
-# Desktop escolhido. Fica no state do usuario, nao no repo: e escolha desta maquina, e o
-# repo e publico. O setup.sh e o dot status leem daqui pra saber o que aplicar.
-DEFILE="$LOGDIR/de"
-
 # Cache de pacotes na /home, que e a particao Files e a opcao 3 da ISO nao formata: o que ja
 # foi baixado e o que ja foi compilado continuam aqui do outro lado da reinstalacao, e a
 # instalacao seguinte so busca o que mudou de versao. Fora de $HOME de proposito -- o pacman
@@ -82,207 +69,6 @@ need_sudo() {
     while true; do sudo -n true; sleep 60; kill -0 "$$" 2>/dev/null || exit; done 2>/dev/null &
 }
 
-# ---------------------------------------------------------------- desktop escolhido
-# Tudo que muda de um desktop pro outro mora nesta tabela: nome da sessao do DM, o DM em si
-# e os binarios que provam que ele subiu. Adicionar um desktop novo e acrescentar uma linha
-# aqui e um packages/<nome>.txt -- nada mais no script sabe nome de desktop.
-DES_VALIDOS=(kde gnome xfce cinnamon mate lxqt budgie cosmic hyprland nandoroid)
-
-de_sessao() {
-    case "$1" in
-        kde)       printf 'plasma'          ;;
-        gnome)     printf 'gnome'           ;;
-        xfce)      printf 'xfce'            ;;
-        cinnamon)  printf 'cinnamon'        ;;
-        mate)      printf 'mate'            ;;
-        lxqt)      printf 'lxqt'            ;;
-        budgie)    printf 'budgie-desktop'  ;;
-        cosmic)    printf 'cosmic'          ;;
-        hyprland)  printf 'hyprland'        ;;
-        nandoroid) printf 'hyprland'        ;;
-    esac
-}
-
-de_dm() {
-    case "$1" in
-        gnome) printf 'gdm'  ;;
-        *)     printf 'sddm' ;;
-    esac
-}
-
-# Em que servidor grafico a sessao roda. O sddm precisa disto no DisplayServer, e o greeter
-# em Wayland nao lista sessao X11 nenhuma.
-de_servidor() {
-    case "$1" in
-        xfce|cinnamon|mate|lxqt|budgie) printf 'x11'     ;;
-        *)                              printf 'wayland' ;;
-    esac
-}
-
-de_binarios() {
-    case "$1" in
-        kde)       printf 'startplasma-wayland plasmashell systemsettings' ;;
-        gnome)     printf 'gnome-shell nautilus'                           ;;
-        xfce)      printf 'xfce4-session thunar'                           ;;
-        cinnamon)  printf 'cinnamon-session nemo'                          ;;
-        mate)      printf 'mate-session caja'                              ;;
-        lxqt)      printf 'lxqt-session pcmanfm-qt openbox'                ;;
-        budgie)    printf 'budgie-desktop nemo'                            ;;
-        cosmic)    printf 'cosmic-session cosmic-files'                    ;;
-        hyprland)  printf 'Hyprland waybar'                                ;;
-        nandoroid) printf 'Hyprland quickshell'                            ;;
-    esac
-}
-
-# Nome e uma linha de descricao, so pro menu.
-de_nome() {
-    case "$1" in
-        kde)       printf 'KDE Plasma' ;;
-        gnome)     printf 'GNOME'      ;;
-        xfce)      printf 'XFCE'       ;;
-        cinnamon)  printf 'Cinnamon'   ;;
-        mate)      printf 'MATE'       ;;
-        lxqt)      printf 'LXQt'       ;;
-        budgie)    printf 'Budgie'     ;;
-        cosmic)    printf 'COSMIC'     ;;
-        hyprland)  printf 'Hyprland'   ;;
-        nandoroid) printf 'NAnDoroid'  ;;
-    esac
-}
-
-de_desc() {
-    case "$1" in
-        kde)       printf 'o desta maquina, o unico com configuracao versionada aqui' ;;
-        gnome)     printf 'de fabrica, login pelo gdm'                                ;;
-        xfce)      printf 'de fabrica, X11, leve e sem surpresa'                      ;;
-        cinnamon)  printf 'de fabrica, X11, o layout classico do Mint'                ;;
-        mate)      printf 'de fabrica, X11, continuacao do GNOME 2'                   ;;
-        lxqt)      printf 'de fabrica, X11 com openbox, o mais leve dos completos'    ;;
-        budgie)    printf 'de fabrica, painel proprio e a barra lateral Raven'        ;;
-        cosmic)    printf 'de fabrica, Wayland, o novo da System76 em Rust'           ;;
-        hyprland)  printf 'de fabrica, sobe sem config nenhuma'                       ;;
-        nandoroid) printf 'Hyprland + shell NAnDoroid, janelas soltas, cara de Android' ;;
-    esac
-}
-
-de_valido() {
-    local d
-    for d in "${DES_VALIDOS[@]}"; do [[ $1 == "$d" ]] && return 0; done
-    return 1
-}
-
-# Trocar de desktop tem que TIRAR o anterior. O install.sh so soma pacote, entao sem isto
-# quem sai do KDE pro GNOME fica com os dois instalados -- e pacote instalado e sem uso e
-# lixo. Nunca remove o que a base ou o desktop novo tambem pedem (o sddm, por exemplo,
-# serve KDE, XFCE e Hyprland), e -Rns leva junto a dependencia que ficou orfa.
-remover_de_antigo() {
-    local antigo="$1" novo="$2"
-    [[ $antigo == "$novo" ]] && return 0
-
-    local base; base="$(dirname "$(pkgfile)")"
-    local lista="$base/packages/$antigo.txt"
-    [[ -f $lista ]] || return 0
-
-    local manter sobra=() p
-    manter="$(read_section "$(pkgfile)" '^repo-oficial'
-              [[ -f $base/packages/$novo.txt ]] && read_section "$base/packages/$novo.txt" '^repo-oficial')"
-    while read -r p; do
-        [[ -n $p ]] || continue
-        grep -qx "$p" <<<"$manter" && continue
-        pacman -Qq "$p" >/dev/null 2>&1 && sobra+=("$p")
-    done < <(read_section "$lista" '^repo-oficial')
-
-    (( ${#sobra[@]} )) || { ok "nada do desktop $antigo sobrou instalado"; return 0; }
-
-    printf '%s  !!%s trocando de %s pra %s: %d pacote(s) do %s continuam instalados\n' \
-        "$YEL" "$END" "$antigo" "$novo" "${#sobra[@]}" "$antigo"
-    printf '     %s\n' "${sobra[*]}"
-
-    # Sem terminal interativo nao remove nada: apagar pacote sem ninguem na frente pra ver
-    # e forte demais pra uma instalacao automatizada.
-    if [[ ! -t 0 ]]; then
-        warn "sem terminal interativo, nao removi nada -- rode: sudo pacman -Rns ${sobra[*]}"
-        return 0
-    fi
-
-    local resp
-    read -r -p "     remover agora? [s/N] " resp
-    if [[ ${resp,,} == s ]]; then
-        sudo pacman -Rns --noconfirm "${sobra[@]}" \
-            && ok "${#sobra[@]} pacote(s) do desktop $antigo removidos" \
-            || warn "pacman recusou remover (algum e dependencia de outra coisa), nada foi tirado"
-    else
-        warn "mantidos -- pra tirar depois: sudo pacman -Rns ${sobra[*]}"
-    fi
-}
-
-# O firstboot do myarch roda este script por runuser, com a saida indo pra um tee: stdin
-# nem sempre continua sendo o tty1, e ai o [[ -t 0 ]] sozinho matava o menu justamente na
-# instalacao automatizada, que e onde nao da pra passar --de=. O /dev/tty vem primeiro
-# tambem na escrita (fd 4): pelo stdout o menu atravessa o tee e o journal, que prefixa
-# cada linha com timestamp e nome do servico e desmonta o desenho inteiro.
-abrir_console() {
-    if ( exec 3</dev/tty 4>/dev/tty ) 2>/dev/null; then
-        exec 3</dev/tty 4>/dev/tty
-        return 0
-    fi
-    [[ -t 0 ]] && { exec 3<&0 4>&1; return 0; }
-    return 1
-}
-
-# Ordem: --de=<nome> > variavel DE > menu > escolha gravada da ultima vez > kde.
-# Ter escolha gravada nao pula o menu: ela vira o padrao, marcada como atual, e Enter
-# mantem -- trocar de desktop e so rodar de novo e escolher outro numero. Sem resposta em
-# 120 s segue no padrao, pra uma instalacao sem ninguem na frente nao ficar pendurada.
-escolher_de() {
-    local antigo="" padrao
-    [[ -f $DEFILE ]] && de_valido "$(<"$DEFILE")" && antigo="$(<"$DEFILE")"
-    padrao="${antigo:-kde}"
-
-    if [[ -n ${DE:-} ]]; then
-        de_valido "$DE" || die "desktop invalido: $DE (use: ${DES_VALIDOS[*]})"
-    elif abrir_console; then
-        # Mesmo desenho do myarch-menu: tela limpa, cabecalho, numero em negrito, "opcao:"
-        # e case que repete no invalido. O que o preflight imprimiu fica no log.
-        local op="" i d marca
-        while [[ -z $op ]]; do
-            printf '\033[2J\033[H%s' "$BLU" >&4
-            printf '  %s\n' '=================================' '   D E S K T O P   |   dotfiles' '=================================' >&4
-            printf '%s\n' "$END" >&4
-            for i in "${!DES_VALIDOS[@]}"; do
-                d="${DES_VALIDOS[$i]}"
-                marca=""
-                [[ $d == "$antigo" ]] && marca="  ${GRN}<- atual${END}"
-                printf '  %s%2d%s) %-10s -- %s%s\n' "$BLD" "$((i+1))" "$END" "$(de_nome "$d")" "$(de_desc "$d")" "$marca" >&4
-            done
-            printf '\n  opcao [Enter mantem %s, 120 s tambem]: ' "$padrao" >&4
-            if ! read -r -t 120 op <&3; then
-                printf '\n' >&4
-                DE="$padrao"
-                warn "sem resposta em 120 s, seguindo com o desktop $DE"
-                break
-            fi
-            [[ -z $op ]] && { DE="$padrao"; break; }
-            if [[ $op =~ ^[0-9]+$ ]] && (( op >= 1 && op <= ${#DES_VALIDOS[@]} )); then
-                DE="${DES_VALIDOS[$((op-1))]}"
-            else
-                op=""
-            fi
-        done
-        printf '\n' >&4
-        exec 3<&- 4>&-
-    else
-        DE="$padrao"
-        warn "sem console pra perguntar, assumindo desktop $DE"
-    fi
-
-    printf '%s\n' "$DE" > "$DEFILE"
-    ok "desktop: $DE (sessao $(de_sessao "$DE").desktop, login por $(de_dm "$DE"))"
-
-    [[ -n $antigo ]] && remover_de_antigo "$antigo" "$DE"
-    return 0
-}
-
 preflight() {
     [[ $EUID -ne 0 ]] || die "nao rode como root, o script usa sudo quando precisa"
     command -v pacman >/dev/null 2>&1 || die "isso aqui e so pra Arch e derivados"
@@ -299,11 +85,8 @@ pkgfile() {
     die "packages.txt nao encontrado"
 }
 
-# Lista do desktop escolhido, ao lado do packages.txt da base. Silencioso se nao existir:
-# quem instala um DE sem lista propria so leva a base.
 defile() {
-    local base; base="$(dirname "$(pkgfile)")"
-    local f="$base/packages/$DE.txt"
+    local f; f="$(dirname "$(pkgfile)")/packages/kde.txt"
     [[ -f $f ]] && printf '%s' "$f"
 }
 
@@ -638,24 +421,74 @@ options nouveau modeset=0
     ok "driver nvidia configurado"
 }
 
+instalar_kernel_cachyos() {
+    log "kernel CachyOS x86-64-v3 (o linux-zen fica de reserva no menu de boot)"
+
+    if ! /lib/ld-linux-x86-64.so.2 --help 2>/dev/null | grep 'x86-64-v3 (supported' >/dev/null; then
+        warn "processador sem x86-64-v3, fica o linux-zen"
+        return
+    fi
+
+    local chave=882DCFE48E2051D48E2562ABF3B607488DB35A47 conf=/etc/pacman.conf
+    if ! grep -q '^\[cachyos-v3\]' "$conf"; then
+        if ! sudo pacman-key --recv-keys "$chave" --keyserver keyserver.ubuntu.com \
+            || ! sudo pacman-key --lsign-key "$chave"; then
+            warn "nao consegui a chave do CachyOS, fica o linux-zen"
+            return
+        fi
+        sudo cp "$conf" "$conf.sem-cachyos"
+        sudo sed -i 's/^Architecture *=.*/Architecture = x86_64 x86_64_v3/' "$conf"
+        printf '\n[cachyos-v3]\nServer = %s\nServer = %s\n' \
+            https://cdn77.cachyos.org/repo/x86_64_v3/cachyos-v3 \
+            https://mirror.cachyos.org/repo/x86_64_v3/cachyos-v3 | sudo tee -a "$conf" >/dev/null
+        if ! sudo pacman -Sy --noconfirm; then
+            sudo mv "$conf.sem-cachyos" "$conf"
+            warn "repositorio do CachyOS nao respondeu, fica o linux-zen"
+            return
+        fi
+        ok "repositorio cachyos-v3 no fim do pacman.conf (os do Arch continuam na frente)"
+    fi
+
+    local pacotes=(linux-cachyos)
+    [[ $SKIP_NVIDIA == 1 ]] || pacotes+=(linux-cachyos-nvidia-open)
+    if ! sudo pacman -S --noconfirm --needed "${pacotes[@]}"; then
+        warn "o kernel CachyOS nao instalou, fica o linux-zen"
+        return
+    fi
+
+    local entradas=/boot/loader/entries versao
+    versao="$(pacman -Qql linux-cachyos | sed -n 's|^/usr/lib/modules/\([^/]*\)/vmlinuz$|\1|p')"
+    if [[ $SKIP_NVIDIA != 1 ]] && ! modinfo -k "$versao" nvidia >/dev/null 2>&1; then
+        warn "driver da NVIDIA ausente no kernel CachyOS, o boot padrao continua no linux-zen"
+        return
+    fi
+    if ! sudo test -s /boot/vmlinuz-linux-cachyos || ! sudo test -s /boot/initramfs-linux-cachyos.img \
+        || ! sudo test -f "$entradas/arch.conf"; then
+        warn "kernel ou initramfs do CachyOS ausente em /boot, o boot padrao continua no linux-zen"
+        return
+    fi
+    sudo sed -e 's/^title .*/title   Arch Linux (CachyOS)/' -e 's/linux-zen/linux-cachyos/g' "$entradas/arch.conf" \
+        | sudo tee "$entradas/arch-cachyos.conf" >/dev/null \
+        && sudo sed -i 's/^default .*/default arch-cachyos.conf/' /boot/loader/loader.conf \
+        && ok "boot padrao no kernel $versao" \
+        || warn "nao consegui gravar a entrada de boot do CachyOS"
+}
+
 enable_services() {
     log "habilitando servicos"
     local unit
     # fstrim mantem o TRIM do NVMe, paccache poda o cache do pacman e o resolved e quem o
     # bin/dns-fastest.sh alimenta -- os tres estavam ligados na mao e sumiriam no format.
-    for unit in NetworkManager.service "$(de_dm "$DE").service" ananicy-cpp.service reflector.timer rtkit-daemon.service \
+    for unit in NetworkManager.service sddm.service ananicy-cpp.service reflector.timer rtkit-daemon.service \
                 fstrim.timer paccache.timer systemd-resolved.service; do
         if sudo systemctl enable "$unit" >/dev/null 2>&1; then ok "$unit"; SERV_OK+=("$unit"); else warn "$unit nao habilitado"; SERV_FALHA+=("$unit"); fi
     done
 
-    local sock
-    for sock in docker.socket libvirtd.socket; do
-        if sudo systemctl enable "$sock" >/dev/null 2>&1; then
-            ok "$sock"
-        else
-            warn "$sock nao habilitado, provavelmente nao instalado"
-        fi
-    done
+    if sudo systemctl enable docker.socket >/dev/null 2>&1; then
+        ok "docker.socket"
+    else
+        warn "docker.socket nao habilitado, provavelmente nao instalado"
+    fi
 
     if command -v mariadb-install-db >/dev/null 2>&1; then
         if [[ ! -d /var/lib/mysql/mysql ]]; then
@@ -673,7 +506,7 @@ enable_services() {
     # input: dono dos /dev/input/event*. E o que deixa a trava de teclado do
     # painel do segundo monitor pegar o teclado por EVIOCGRAB sem virar root.
     local grp
-    for grp in docker libvirt video input; do
+    for grp in docker video input; do
         getent group "$grp" >/dev/null 2>&1 || continue
         id -nG "$USER" | tr ' ' '\n' | grep -qx "$grp" || { sudo usermod -aG "$grp" "$USER"; ok "usuario adicionado ao grupo $grp"; }
     done
@@ -814,46 +647,22 @@ clonar_central() {
     fi
 }
 
-sessao_wayland() {
-    # Cada DE instala o proprio .desktop de sessao; nao ha nada pra escrever a mao aqui.
-    printf '%s.desktop' "$(de_sessao "$DE")"
-}
-
-
-
-
 configure_login() {
-    local dm sessao
-    dm="$(de_dm "$DE")"
-    sessao="$(sessao_wayland)"
-    log "configurando $dm (sessao $sessao, login automatico)"
+    local sessao=plasma.desktop
+    log "configurando sddm (sessao $sessao, login automatico)"
 
-    # Tem desktop de X11 e de Wayland na tabela -- por isso procura nos dois diretorios.
-    [[ -f /usr/share/wayland-sessions/$sessao || -f /usr/share/xsessions/$sessao ]] \
-        || warn "$DE nao esta instalado, o $dm nao vai ter sessao pra subir"
-
-    if [[ $dm == gdm ]]; then
-        # O gdm nao tem conf.d: o autologin mora no custom.conf dele, em formato ini.
-        sudo mkdir -p /etc/gdm
-        cat <<EOF | sudo tee /etc/gdm/custom.conf >/dev/null
-[daemon]
-AutomaticLoginEnable=true
-AutomaticLogin=$USER
-EOF
-        ok "/etc/gdm/custom.conf (login automatico de $USER)"
-        return 0
-    fi
+    [[ -f /usr/share/wayland-sessions/$sessao ]] \
+        || warn "Plasma nao esta instalado, o sddm nao vai ter sessao pra subir"
 
     sudo mkdir -p /etc/sddm.conf.d
-    # Login automatico. Relogin=false faz valer so na PRIMEIRA subida do sddm, que sao
-    # exatamente os dois casos desejados: ligar o PC, e a volta da VM w11 (o hook para e
-    # sobe o display-manager de novo). Sair da sessao na mao cai no greeter, com senha.
+    # Login automatico. Relogin=false faz valer so na PRIMEIRA subida do sddm, que e ligar o
+    # PC. Sair da sessao na mao cai no greeter, com senha.
     # O disco nao e criptografado, entao isso nao troca seguranca por conveniencia:
     # quem tem o gabinete ja tinha os dados. Bloquear a tela (Meta+L) continua pedindo senha.
     # Heredoc sem aspas de proposito: o $USER precisa expandir aqui.
     cat <<EOF | sudo tee /etc/sddm.conf.d/10-dotfiles.conf >/dev/null
 [General]
-DisplayServer=$(de_servidor "$DE")
+DisplayServer=wayland
 GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell
 
 [Autologin]
@@ -878,24 +687,6 @@ install_maestro() {
     fi
 }
 
-# So faz sentido no desktop nandoroid: nos outros o shell nao tem onde rodar. A etapa
-# aparece na contagem de qualquer jeito pra nao mentir o [n/total] de uma instalacao pra outra.
-install_nandoroid() {
-    log "shell NAnDoroid"
-    if [[ $DE != nandoroid ]]; then
-        ok "desktop e $DE, etapa pulada"
-        return 0
-    fi
-    local sh="$DOTFILES_DIR/bin/nandoroid.sh"
-    [[ -f $sh ]] || { warn "bin/nandoroid.sh ausente, pulando"; return 1; }
-    if bash "$sh"; then
-        ok "shell NAnDoroid pronto"
-    else
-        warn "NAnDoroid nao entrou; depois rode: bash ~/.dotfiles/bin/nandoroid.sh"
-        return 1
-    fi
-}
-
 install_vencord() {
     log "vencord (fork eualexandrerrr/Vencord) injetado no Discord"
     local sh="$DOTFILES_DIR/bin/vencord.sh"
@@ -916,7 +707,7 @@ summary() {
     printf '%s  %s em %s%s\n' "$cor" "$titulo" "$(elapsed)" "$END"
     printf '%s========================================================%s\n\n' "$cor" "$END"
     printf 'dotfiles:   %s (branch %s), %d arquivos via stow\n' "$DOTFILES_DIR" "$DOTFILES_BRANCH" "$LINKS"
-    printf 'desktop:    %s via %s\n' "$DE" "$(de_dm "$DE")"
+    printf 'desktop:    KDE Plasma via sddm\n'
     if [[ $SKIP_NVIDIA == 1 ]]; then
         printf 'driver:     pulado (sem placa NVIDIA ou SKIP_NVIDIA=1)\n'
     else
@@ -927,11 +718,7 @@ summary() {
     printf 'cache:      %s oficiais, %s AUR, em %s\n' "$(du -sh "$CACHE_OFICIAL" 2>/dev/null | cut -f1)" "$(du -sh "$CACHE_AUR" 2>/dev/null | cut -f1)" "$CACHE_BASE"
     printf 'servicos:   %d habilitados, %d falharam\n' "${#SERV_OK[@]}" "${#SERV_FALHA[@]}"
     printf 'claude:     %s\n' "$CLAUDE_VER"
-    if [[ $DE == kde ]]; then
-        printf 'shell:      Plasma padrao: painel, KRunner, Klipper e Spectacle nativos\n'
-    else
-        printf 'shell:      %s de fabrica -- este repo nao versiona config de %s\n' "$DE" "$DE"
-    fi
+    printf 'shell:      Plasma com barra e Dolphin no estilo do Windows 11\n'
     printf 'log:        %s\n\n' "$LOGFILE"
     if (( ${#OFICIAL_FALTANDO[@]} )); then printf '%s  oficiais faltando:%s %s\n' "$RED" "$END" "${OFICIAL_FALTANDO[*]}"; fi
     if (( ${#AUR_FALHA[@]} )); then printf '%s  AUR que falharam:%s %s\n  refazer: paru -S --needed %s\n' "$RED" "$END" "${AUR_FALHA[*]}" "${AUR_FALHA[*]}"; fi
@@ -946,7 +733,6 @@ summary() {
         printf '%s  ->%s confira depois do boot: cat /sys/module/nvidia_drm/parameters/modeset (tem que dar Y)\n' "$YEL" "$END"
     fi
     printf '%s  ->%s reinicie para carregar o kernel novo, o initramfs e os grupos do usuario\n' "$YEL" "$END"
-    printf '%s  ->%s no %s a sessao e "%s"; trocar de desktop: ./install.sh --de=<nome>\n' "$YEL" "$END" "$(de_dm "$DE")" "$(sessao_wayland)"
     printf '%s  ->%s dot status confere o desktop, dot erros mostra os avisos, dot instalar roda isto de novo\n' "$YEL" "$END"
     printf '%s  ->%s se o desktop nao subir: pendrive, opcao 4 do menu do live reinstala sem formatar\n' "$YEL" "$END"
 }
@@ -954,9 +740,8 @@ summary() {
 verificar() {
     log "conferindo o que precisa estar de pe pro desktop subir"
     local faltou=0
-    local bin dm conf
-    dm="$(de_dm "$DE")"
-    for bin in $(de_binarios "$DE") stow; do
+    local bin dm=sddm conf=/etc/sddm.conf.d/10-dotfiles.conf
+    for bin in startplasma-wayland plasmashell systemsettings dolphin stow; do
         command -v "$bin" >/dev/null 2>&1 || { printf '%s  !!%s %s nao instalado\n' "$RED" "$END" "$bin"; WARNS+=("$bin ausente"); faltou=1; }
     done
 
@@ -974,7 +759,6 @@ verificar() {
         faltou=1
     fi
 
-    [[ $dm == gdm ]] && conf=/etc/gdm/custom.conf || conf=/etc/sddm.conf.d/10-dotfiles.conf
     [[ -f $conf ]] \
         && ok "autologin configurado" \
         || { warn "$conf ausente"; faltou=1; }
@@ -989,7 +773,6 @@ verificar() {
 
 main() {
     preflight
-    escolher_de
     etapa configurar_cache
     etapa enable_multilib
     etapa sync_system
@@ -1002,9 +785,9 @@ main() {
     etapa install_android_sdk
     etapa install_maestro
     etapa install_vencord
-    etapa install_nandoroid
     etapa configure_nvidia
     etapa configure_resiliencia_boot
+    etapa instalar_kernel_cachyos
     etapa enable_services
     etapa link_dotfiles
     etapa home_enxuta

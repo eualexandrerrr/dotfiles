@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Garante que os parametros citados estejam na linha de comando do kernel, em qualquer um
 # dos tres bootloaders que esta maquina ja usou. Idempotente: parametro que ja esta la nao
-# entra de novo. Usado pelo install.sh (driver NVIDIA) e pelo setup.sh (IOMMU da VM).
+# entra de novo. Usado pelo install.sh (driver NVIDIA) e pelo setup.sh (console).
 #
 #   ~/.dotfiles/bin/kernel-params.sh amd_iommu=on iommu=pt
 set -uo pipefail

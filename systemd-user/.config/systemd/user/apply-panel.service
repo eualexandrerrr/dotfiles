@@ -1,0 +1,13 @@
+[Unit]
+Description=Monta a barra de tarefas e o papel de parede no primeiro login
+After=graphical-session.target plasma-plasmashell.service apply-screens.service
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=120
+ExecStart=%h/.dotfiles/bin/apply-panel.sh
+ExecStartPost=-%h/.dotfiles/bin/apply-wallpaper.sh
+
+[Install]
+WantedBy=graphical-session.target

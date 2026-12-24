@@ -2,13 +2,12 @@
 
 # dotfiles
 
-Pós-instalação da máquina de desenvolvimento: **Arch Linux + KDE Plasma** em Wayland, com
-passthrough da RTX 3090 para uma VM Windows. Cada configuração no seu pacote, linkada pelo
-GNU Stow.
+Pós-instalação da máquina de desenvolvimento: **Arch Linux + KDE Plasma** em Wayland, com uma
+RTX 3090. Cada configuração no seu pacote, linkada pelo GNU Stow.
 
-O desktop é o Plasma **de fábrica**, de propósito: painel, lançador, notificações, captura e
-configuração de tela são os nativos. O que este repo acrescenta é o que o Plasma não faz --
-passthrough de GPU, tuning de sistema, pacotes e credenciais.
+O desktop é o Plasma arrumado como o Windows 11: barra embaixo com o menu e os ícones no
+centro, bandeja e relógio à direita, e o Dolphin em Detalhes, com abas e caminho clicável. O
+resto do repo cuida do que o Plasma não faz: driver, tuning de sistema, pacotes e credenciais.
 
 ```
 git clone https://github.com/eualexandrerrr/dotfiles ~/.dotfiles
@@ -20,63 +19,37 @@ São três scripts, e só. Todos idempotentes:
 | | o quê | quando |
 |---|---|---|
 | `install.sh` | pacotes, driver, kernel, serviços, gerenciador de login | mexeu no `packages.txt` |
-| `setup.sh` | configura tudo, VM inclusa — sem rede | mexeu numa config |
+| `setup.sh` | configura tudo — sem rede | mexeu numa config |
 | `reload.sh` | recarrega a sessão que já está de pé | algo saiu do lugar agora |
 
-Etapas do `setup.sh`: `links home perfil arquivos sistema graficos wallpaper cosmic vm ddcutil energia atalhos audio dns console chrome claude notificacoes painel tema servicos`.
+Etapas do `setup.sh`: `links home perfil arquivos sistema graficos wallpaper energia atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos`.
+
+## Kernel
+
+O `install.sh` instala o `linux-cachyos` compilado para x86-64-v3, com o driver da NVIDIA já
+pronto, do repositório [CachyOS](https://github.com/CachyOS/linux-cachyos). Ele vira o boot
+padrão só se o módulo da placa estiver no lugar; o `linux-zen` continua no menu como reserva. O
+repositório entra por último no `pacman.conf`: o resto do sistema segue vindo do Arch.
+
+Se o `pacman -Syu` reclamar do `nvidia-utils`, o driver do Arch saiu antes do módulo do CachyOS.
+É esperar algumas horas, sem forçar.
 
 ## Cache de pacotes
 
 Pacman e makepkg guardam tudo em `/home/.pkgcache/`, que fica na partição `Files` e não é
 formatada. Reinstalar não rebaixa nem recompila nada que não mudou de versão.
 
-## Qual desktop
+## Barra, arquivos e telas
 
-O `install.sh` abre um menu numerado (mesmo desenho do `myarch-menu` da ISO) e grava a escolha em `~/.local/state/dotfiles/de`. O menu aparece toda vez: a escolha anterior vem marcada como atual e Enter mantem, entao pra trocar de desktop e so rodar de novo e escolher outro numero:
+A barra é montada uma vez, no primeiro login, pela `apply-panel.service`. Para montar de novo:
+`~/.dotfiles/bin/apply-panel.sh --force`.
 
-```
-./install.sh --de=gnome     # sem perguntar (ou DE=gnome ./install.sh)
-```
+A disposição das telas está escrita no topo do `bin/apply-screens.sh` e quem aplica é o
+kscreen-doctor. Qual conector é qual tela sai do `bin/monitor.sh`, pela marca no EDID.
 
-| | |
-|---|---|
-| `packages.txt` | base: o que vale pra qualquer desktop |
-| `packages/<nome>.txt` | `kde` `gnome` `xfce` `cinnamon` `mate` `lxqt` `budgie` `cosmic` `hyprland` `nandoroid` — só o do escolhido é instalado |
-
-`nandoroid` é o único que não é um desktop pronto: é o Hyprland com o shell
-[NAnDoroid](https://github.com/na-ive/nandoroid-shell) por cima, com a cara do Android 16. O
-`bin/nandoroid.sh` clona o shell e escreve a config do Hyprland como desktop de janelas —
-tudo flutuante e centralizado, sem workspace nenhum.
-
-**Só o KDE tem configuração versionada aqui** — é o desktop desta máquina. Escolher outro
-instala ele de fábrica: o pacote stow `plasma/` e as etapas `arquivos atalhos notificacoes
-painel tema` são puladas.
-
-Hardware é a exceção. Layout de tela e papel de parede são disposição de monitor, não
-personalização: o `bin/apply-screens.sh` e o `bin/apply-wallpaper.sh` têm um backend por
-família -- kscreen-doctor no Plasma, D-Bus do mutter no GNOME, xrandr nos X11 (XFCE, Cinnamon,
-MATE, LXQt, Budgie), `hl.monitor` e hyprpaper no Hyprland e no NAnDoroid, cosmic-randr no
-COSMIC. A disposição está escrita uma vez só, no topo do `apply-screens.sh`, e qual conector é
-qual tela sai sempre do `bin/monitor.sh`, pela marca no EDID. O nome da saída muda de backend
-pra backend: o kernel diz `HDMI-A-2`, o mutter diz `HDMI-2` e o X diz `DisplayPort-0`.
-
-O driver de vídeo é a outra exceção e mora na etapa `graficos`, que roda em qualquer desktop. Ela pergunta
-ao `bin/render-gpu.sh` qual GPU tem monitor ligado e grava
-`~/.config/environment.d/50-dotfiles.conf` (`GTK_IM_MODULE=simple` para acento em app GTK no
-ABNT2, `LANGUAGE`, `LIBVA_DRIVER_NAME`, `KWIN_DRM_DEVICES`, `AQ_DRM_DEVICES`, `COSMIC_RENDER_DEVICE`) e
-`/etc/udev/rules.d/61-dotfiles-gpu.rules`, que marca a AMD como
-`mutter-device-preferred-primary` e a 3090 como `mutter-device-ignore`. O mutter não tem
-`KWIN_DRM_DEVICES`: sem essa regra ele escolhe a GPU primária pela Boot VGA, cai na 3090 e
-desenha o GNOME nos dummy plugs dela, deixando o monitor real numa tela azul vazia.
-
-O COSMIC é o outro desktop com configuração versionada. Ele guarda um arquivo RON por chave em
-`~/.config/cosmic/`, com hot reload, então não dá pra fazer stow; a etapa `cosmic` copia os
-arquivos de `state/cosmic/` por cima dos da home só quando diferem (layout do painel, favoritos,
-atalhos, atraso de repetição do teclado). Três dessas chaves vêm dos meus forks,
-[cosmic-panel](https://github.com/eualexandrerrr/cosmic-panel) (`background_per_group`, uma
-pílula por grupo do painel) e [cosmic-applets](https://github.com/eualexandrerrr/cosmic-applets)
-(`ignored` e `show_divider` na lista de apps). O `bin/cosmic-forks.sh` clona, compila e instala
-os dois em `~/.local/bin`, na frente dos pacotes da distro.
+A etapa `graficos` grava `~/.config/environment.d/50-dotfiles.conf` e as mesmas variáveis em
+`/etc/environment`: `GTK_IM_MODULE=simple` para acento em app GTK no ABNT2, `LANGUAGE`, o cursor
+e as do driver NVIDIA.
 
 ---
 
@@ -100,11 +73,9 @@ marca mora em `screens.conf` e é resolvida na hora por `bin/monitor.sh`, que l�
 de `/sys/class/drm`. Sem depender de compositor, funciona igual dentro da sessão, numa tty ou
 num `ExecCondition=` de unit do systemd.
 
-**2. O ambiente da sessão fica no `environment.d`.** Quem sobe a sessão no GNOME, no Plasma
-e no Hyprland por uwsm é o `systemd --user`, e ele lê `~/.config/environment.d/` — é o único
-lugar de env que vale nos quatro desktops. É lá que `GTK_IM_MODULE=simple` conserta acento
-em app GTK no teclado ABNT2, e é lá que o driver de vídeo é escolhido **lendo qual `card`
-pertence a qual GPU** -- fixar `nvidia` com as telas na AMD tira a aceleração de vídeo.
+**2. O ambiente da sessão fica no `environment.d`.** Quem sobe a sessão do Plasma é o
+`systemd --user`, e ele lê `~/.config/environment.d/`. É lá que `GTK_IM_MODULE=simple` conserta
+acento em app GTK no teclado ABNT2.
 
 **3. Stow com `--no-folding --restow`.** Sem o `--no-folding` o stow linka o diretório
 inteiro e os apps passam a gravar dentro do repo. Pacote é a pasta com entrada começando em
@@ -139,60 +110,17 @@ arquivo deste repo.
 | CPU | Ryzen 7 5700X (8c/16t, sem vídeo integrado) |
 | Placa-mãe | ASUS TUF Gaming B550M-PLUS — **sem wifi e sem bluetooth** |
 | RAM | 64 GB DDR4 dual channel (4x16 GB) |
-| GPU da VM | Gainward RTX 3090 24 GB — slot `PCIEX16_1` (topo, direto na CPU), **por riser** |
-| GPU do host | PCYes Radeon RX 550 4 GB — slot `PCIEX16_2` (base), direto no slot |
+| GPU | Gainward RTX 3090 24 GB |
 | SSD | Corsair MP700 ELITE 932 GB, M.2 único |
 | Fonte | 850 W Gold |
 | Gabinete | PCYes Forcefield Mini Black Vulcan (GPU até 310 mm) |
 | Monitores | ASUS XG27ACS 1440p180 (principal) · LG UltraGear 1080p144 (em pé) |
 
-**Quem desenha o Linux é a RX 550.** A 3090 fica presa no `vfio-pci` e vai inteira para a VM
-Windows.
-
-A **3090 é que sai por riser** PCIe 3.0 x16 de 20 cm com plugue de 90°, e fica **fora do
-gabinete** — ela tem 2,7 slots de cooler e não cabe junto com a outra placa. Riser com placa
-desse peso pede apoio: nunca pendurada só pelo conector, que vira alavanca. A RX 550 vai
-**direto no slot de baixo**, sem riser e sem alimentação extra: puxa os 75 W do próprio slot.
-
 ![Placa-mãe e a 3090](docs/img/placas.jpg)
 
-A 3090 fica sozinha no **grupo IOMMU 16** com o áudio dela, então o passthrough não precisa de
-ACS override. A RX 550 não serve para isso: o slot de baixo pendura no chipset, atrás da mesma
-bridge do grupo 15, que leva USB, SATA e a Ethernet junto.
-
----
-
-## Gabarito dos cabos
-
-São 2 cabos DisplayPort, 2 HDMI e 1 de rede. O ASUS recebe **duas** entradas e alterna pelo
-botão: no dia a dia fica no HDMI (Linux), e para jogar troca para DP (Windows nativo). **A
-sessão não cai em nenhum dos dois casos.**
-
-![Ligação dos cabos entre as duas GPUs e os dois monitores](docs/img/cabos.png)
-
-| Cabo | De | Para | Serve para |
-|---|---|---|---|
-| DisplayPort | RTX 3090 | ASUS XG27ACS · entrada **DP** | Windows nativo, 2560x1440@180 |
-| HDMI | RX 550 | ASUS XG27ACS · entrada **HDMI** | Linux no dia a dia, 2560x1440@144 |
-| DisplayPort | RX 550 | LG UltraGear (girado) | RicePanel, 1920x1080@144 |
-| Dummy plug | RTX 3090 · DP livre | — | mantém display ativo na VM |
-| Rede | LAN 2.5G da placa-mãe | roteador | **único caminho: não há wifi** |
-
-**Vídeo primário na BIOS: `PCIEX16_2`** (a RX 550), em Advanced › Onboard Devices
-Configuration. É onde vive o Linux e o menu do systemd-boot — a entrada de recuperação só
-serve se aparecer na tela que você usa todo dia.
-
-**Por que o Linux não chega aos 180 Hz:** 1440p@180 pede ~19,3 Gbps. A DP 1.4 dá 25,9 e
-passa; a HDMI 2.0b da RX 550 dá 18 e não passa. Foi decisão consciente para deixar a DP na
-3090 — no Windows o resultado é idêntico. O `bin/apply-screens.sh` pede o teto que o cabo
-aguenta, `2560x1440@144`, e reaplica de tempos em tempos porque o KWin esquece sozinho
-depois de apagar a tela por inatividade.
-
-O dummy plug não é só para o caso de faltar cabo: com o ASUS ligado nas duas placas e a
-entrada dele no HDMI, o monitor pode derrubar o hot-plug detect da DP, e aí o Windows para de
-gerar frame no meio do jogo.
-
-A VM tem documentação própria em [`vm/README.md`](vm/README.md).
+Os dois monitores saem da 3090 por DisplayPort: o ASUS a 2560x1440@180 e o LG, girado, a
+1920x1080@144. A rede é só por cabo. O `bin/apply-screens.sh` reaplica o layout de tempos em
+tempos porque o KWin esquece sozinho depois de apagar a tela por inatividade.
 
 ---
 

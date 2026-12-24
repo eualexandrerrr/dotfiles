@@ -11,8 +11,6 @@
 set -uo pipefail
 
 LISTA="${XDG_STATE_HOME:-$HOME/.local/state}/session-apps"
-# Lista da VM: quando ela leva a GPU e derruba a sessao, quem escreve e o `vm/w11`.
-LISTA_VM="${XDG_STATE_HOME:-$HOME/.local/state}/w11-apps"
 
 # Apps que nao devem voltar sozinhos: o terminal porque o Alexandre abre quando quer, e o
 # instalador porque reabrir no login e pedido de tela de update em cima do trabalho.
@@ -41,10 +39,8 @@ salvar() {
 }
 
 restaurar() {
-    local origem=""
-    [[ -f $LISTA_VM ]] && origem="$LISTA_VM"
-    [[ -z $origem && -f $LISTA ]] && origem="$LISTA"
-    [[ -n $origem ]] || { printf 'sem lista, nada a reabrir\n'; return 0; }
+    local origem="$LISTA"
+    [[ -f $origem ]] || { printf 'sem lista, nada a reabrir\n'; return 0; }
 
     # Move antes de usar: se algo abaixo travar, ninguem reabre em loop no proximo login.
     local usado="$origem.usado"

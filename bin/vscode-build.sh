@@ -6,7 +6,7 @@
 #   vscode-build.sh estado     versao instalada x commit da branch
 #   vscode-build.sh rebase     traz o upstream (microsoft/vscode) e rebase os patches
 #
-# E o mesmo modelo dos forks do COSMIC (bin/cosmic-forks.sh): `upstream` espelha o
+# Duas branches: `upstream` espelha o
 # microsoft/vscode e `main` carrega so os nossos patches, rebaseados em cima da tag que o Arch
 # empacota (a branch de trabalho e sempre `main`, regra dele). So
 # que aqui o produto e um pacote, nao um binario em ~/.local/bin: o VS Code sao 300 MB de

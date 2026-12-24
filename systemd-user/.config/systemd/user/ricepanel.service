@@ -1,5 +1,5 @@
 [Unit]
-Description=RicePanel: painel do monitor vertical (nativo, COSMIC)
+Description=RicePanel: painel do monitor vertical (nativo)
 PartOf=graphical-session.target
 After=graphical-session.target apply-screens.service
 # Sem isso os dois sobem juntos no login e o painel pode pedir a saída antes de

@@ -19,26 +19,6 @@ log()   { N=$((N+1)); printf '\n%s==>%s [%d/%d] %s\n' "$BLU" "$END" "$N" "$TOTAL
 ok()    { printf '%s  ok%s %s\n' "$GRN" "$END" "$*"; }
 falha() { printf '%s  !!%s %s\n' "$YEL" "$END" "$*" >&2; FALHAS+=("$*"); }
 
-# Desktop escolhido no install.sh. Sem o arquivo, kde: era o unico desktop que existia
-# antes desta divisao, e e o unico com configuracao versionada aqui.
-DEFILE="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/de"
-DE="${DE:-}"
-# `$( ... && <arquivo )` so redireciona, nao imprime nada: ate 11/09/2026 isso deixava o
-# setup.sh achando que o desktop era kde em qualquer maquina, inclusive com gnome gravado.
-[[ -z $DE && -f $DEFILE ]] && DE="$(<"$DEFILE")"
-DE="${DE//[[:space:]]/}"
-DE="${DE:-kde}"
-
-# Etapas que so fazem sentido no Plasma: mexem em kwriteconfig6, plasmashell, KWin ou
-# Aurorae. Em outro desktop elas nao falham -- sao puladas com aviso.
-ETAPAS_KDE=(arquivos atalhos notificacoes painel tema)
-
-etapa_e_de_kde() {
-    local e
-    for e in "${ETAPAS_KDE[@]}"; do [[ $1 == "$e" ]] && return 0; done
-    return 1
-}
-
 etapa_links() {
     log "links do stow"
     command -v stow >/dev/null 2>&1 || { falha "stow nao instalado"; return; }
@@ -46,8 +26,6 @@ etapa_links() {
     for pkg in "$DOTFILES_DIR"/*/; do
         nome="$(basename "$pkg")"
         [[ $nome == .git ]] && continue
-        # plasma/ e config de KDE: linkar isso em GNOME/XFCE/Hyprland so suja a home.
-        [[ $nome == plasma && $DE != kde ]] && continue
         find "$pkg" -mindepth 1 -maxdepth 1 -name '.*' -print -quit 2>/dev/null | grep -q . || continue
         if stow --no-folding --restow --target="$HOME" --dir="$DOTFILES_DIR" "$nome" 2>/dev/null; then
             n=$((n+1))
@@ -84,9 +62,8 @@ etapa_energia() {
     log "energia: nunca dormir, monitores em 5 min"
     bash "$DOTFILES_DIR/bin/power.sh" || falha "power.sh"
 
-    # O power.sh cuida do lado systemd, que vale em qualquer desktop; daqui pra baixo e
-    # Plasma (kscreenlocker e powerdevil), entao so roda no KDE.
-    if [[ $DE == kde ]] && command -v kwriteconfig6 >/dev/null 2>&1; then
+    # O power.sh cuida do lado systemd; daqui pra baixo e Plasma (kscreenlocker e powerdevil).
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
         # A tela nunca trava sozinha no meio do trabalho -- Meta+L continua travando a mao.
         kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
         kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false
@@ -177,8 +154,7 @@ etapa_vscode() {
     log "VS Code: pacote code-rcode do fork, extensoes"
 
     # O editor e o Code - OSS compilado do fork privado eualexandrerrr/vscode (branch rcode),
-    # como pacote code-rcode -- modelo dos forks do COSMIC, so que o produto e um pacote do
-    # pacman em vez de um binario em ~/.local/bin. So recompila quando a branch mudou.
+    # como pacote code-rcode do pacman. So recompila quando a branch mudou.
     bash "$DOTFILES_DIR/bin/vscode-build.sh" || falha "vscode-build.sh falhou"
     command -v code >/dev/null 2>&1 || { falha "code nao instalado, extensoes ficam pra depois"; return; }
 
@@ -324,23 +300,31 @@ etapa_arquivos() {
         kwriteconfig6 --file dolphinrc --group DetailsMode --key ExpandableFolders false \
             && ok "sem seta de expandir pasta no modo Detalhes" \
             || falha "nao consegui desligar as pastas expansiveis do Dolphin"
+        kwriteconfig6 --file dolphinrc --group General --key AlwaysShowTabBar true
+        kwriteconfig6 --file dolphinrc --group General --key GlobalViewProps true
+        kwriteconfig6 --file dolphinrc --group General --key ShowFullPath true
+        ok "Dolphin com abas sempre visiveis e caminho completo clicavel"
+
+        local vista="${XDG_DATA_HOME:-$HOME/.local/share}/dolphin/view_properties/global"
+        if [[ -f $vista/.directory ]]; then
+            ok "colunas do Dolphin ja definidas, mantidas"
+        else
+            mkdir -p "$vista"
+            printf '[Dolphin]\nVersion=4\nViewMode=1\nVisibleRoles=CustomizedDetails,Details_text,Details_modificationtime,Details_type,Details_size\n' \
+                > "$vista/.directory" \
+                && ok "Dolphin em Detalhes: Nome, Data, Tipo e Tamanho" \
+                || falha "nao consegui gravar as colunas do Dolphin"
+        fi
     fi
 }
 
 etapa_sistema() {
     log "tuning de sistema: zram, sysctl e desempenho maximo"
 
-    # O RedM e a Proton mapeiam muita regiao de memoria; o padrao do kernel (65530) estoura e
-    # o jogo morre com "out of memory" mesmo com RAM sobrando.
+    # A Proton mapeia muita regiao de memoria; o padrao do kernel (65530) estoura e o jogo
+    # morre com "out of memory" mesmo com RAM sobrando.
     printf 'vm.max_map_count = 2147483642\n' | sudo tee /etc/sysctl.d/99-jogos.conf >/dev/null \
-        && ok "/etc/sysctl.d/99-jogos.conf (max_map_count pro RedM)"
-
-    # O ananicy-cpp classifica o qemu como Heavy_CPU (nice 9, ionice 7): a VM do jogo perde
-    # disputa de CPU pra qualquer aba do Chrome. Aqui a VM e o jogo: tipo Game (nice -5).
-    sudo mkdir -p /etc/ananicy.d/99-dotfiles
-    printf '{ "name": "qemu-system-x86_64", "type": "Game" }\n{ "name": "vyprd", "type": "Game" }\n{ "name": "vypr-window", "type": "Game" }\n' \
-        | sudo tee /etc/ananicy.d/99-dotfiles/vm.rules >/dev/null \
-        && ok "/etc/ananicy.d/99-dotfiles/vm.rules (qemu e Vypr como Game, nao Heavy_CPU)"
+        && ok "/etc/sysctl.d/99-jogos.conf (max_map_count pra jogo)"
 
     # zram com zstd: metade da RAM, teto de 8 GB. Os valores de vm.* sao os recomendados
     # quando o swap e comprimido em RAM -- swappiness alto de proposito, porque paginar pro
@@ -354,20 +338,35 @@ etapa_sistema() {
         | sudo tee /etc/sysctl.d/99-zram.conf >/dev/null \
         && ok "/etc/sysctl.d/99-zram.conf"
 
+    printf '%s\n' \
+        'vm.vfs_cache_pressure = 50' \
+        'vm.dirty_ratio = 10' \
+        'vm.dirty_background_ratio = 3' \
+        'kernel.nmi_watchdog = 0' \
+        'kernel.split_lock_mitigate = 0' \
+        | sudo tee /etc/sysctl.d/99-desempenho.conf >/dev/null \
+        && ok "/etc/sysctl.d/99-desempenho.conf (cache de arquivos e escrita em disco)"
+
+    printf '%s\n' 'ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="none"' \
+        | sudo tee /etc/udev/rules.d/60-nvme-scheduler.rules >/dev/null \
+        && sudo udevadm control --reload \
+        && sudo udevadm trigger --subsystem-match=block --action=change \
+        && ok "NVMe sem escalonador no caminho"
+
     sudo sysctl --system >/dev/null 2>&1
 
     # Desempenho maximo o tempo todo: esta maquina nunca corre em bateria e o custo de manter
-    # CPU e GPU no teto e so consumo. O tmpfiles roda a cada boot, depois que os drivers ja
+    # a CPU no teto e so consumo. O tmpfiles roda a cada boot, depois que os drivers ja
     # criaram os arquivos em /sys -- por isso aqui, e nao num sysctl.
     printf '%s\n' \
         'w- /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor - - - - performance' \
         'w- /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference - - - - performance' \
-        'w- /sys/class/drm/card*/device/power_dpm_force_performance_level - - - - high' \
+        'w- /sys/kernel/mm/transparent_hugepage/defrag - - - - defer+madvise' \
         | sudo tee /etc/tmpfiles.d/99-desempenho.conf >/dev/null \
-        && ok "/etc/tmpfiles.d/99-desempenho.conf (CPU e GPU no teto a cada boot)"
+        && ok "/etc/tmpfiles.d/99-desempenho.conf (CPU no teto e paginas grandes a cada boot)"
     sudo systemd-tmpfiles --create /etc/tmpfiles.d/99-desempenho.conf >/dev/null 2>&1
 
-    # Sem isso o Xwayland nasce com teclado us e o ABNT2 some dentro de app X11 (RedM, Wine).
+    # Sem isso o Xwayland nasce com teclado us e o ABNT2 some dentro de app X11 (Wine).
     if command -v localectl >/dev/null 2>&1; then
         sudo localectl set-x11-keymap br >/dev/null 2>&1 \
             && ok "layout br no X11 (/etc/X11/xorg.conf.d/00-keyboard.conf)" \
@@ -376,15 +375,9 @@ etapa_sistema() {
 }
 
 etapa_graficos() {
-    log "GPU que desenha: variaveis da sessao e GPU primaria do mutter"
+    log "variaveis da sessao grafica e layout de tela"
 
-    local info
-    info="$(bash "$DOTFILES_DIR/bin/render-gpu.sh")" || { falha "nenhuma GPU com monitor ligado"; return; }
-    local GPU_DRIVER GPU_PCI GPU_CARD GPU_OUTRAS GPU_IDS
-    eval "$info"
-
-    # environment.d e lido pelo systemd --user, que e quem sobe a sessao no GNOME, no Plasma
-    # e no Hyprland por uwsm -- e o unico lugar de env que vale nos quatro desktops. O
+    # environment.d e lido pelo systemd --user, que e quem sobe a sessao do Plasma. O
     # plasma-workspace/env/dotfiles.sh so faz source deste arquivo.
     local envdir="$HOME/.config/environment.d"
     mkdir -p "$envdir"
@@ -395,46 +388,12 @@ etapa_graficos() {
         printf 'GTK_IM_MODULE=simple\n'
         # O Spotify nao olha o LANG: sem LANGUAGE ele abre em ingles mesmo com pt_BR.UTF-8.
         printf 'LANGUAGE=pt_BR:pt\n'
-        # O cosmic-comp so le o tema de cursor destas duas variaveis (na subida, entao vale
-        # no login seguinte); Chrome, Electron e Xwayland leem as mesmas. Plasma e GNOME
-        # ignoram e usam o proprio ajuste.
-        printf 'XCURSOR_THEME=capitaine-cursors-light\nXCURSOR_SIZE=24\n'
-        if [[ $GPU_DRIVER == nvidia ]]; then
+        printf 'XCURSOR_THEME=Bibata-Modern-Ice\nXCURSOR_SIZE=24\n'
+        if grep -qsx 0x10de /sys/bus/pci/devices/*/vendor; then
             printf 'LIBVA_DRIVER_NAME=nvidia\n__GLX_VENDOR_LIBRARY_NAME=nvidia\nNVD_BACKEND=direct\n'
-        else
-            # Fixar nvidia com as telas na AMD joga app Electron pra swiftshader (CPU).
-            printf 'LIBVA_DRIVER_NAME=radeonsi\n'
         fi
-        # KWin e aquamarine escolhem a placa de render sozinhos e escolhiam a 3090, compondo
-        # o desktop nela so pra copiar quadro a quadro pela PCIe ate quem tem os monitores.
-        # Caminho por by-path porque cardN troca de numero entre boots.
-        printf 'KWIN_DRM_DEVICES=%s\nAQ_DRM_DEVICES=%s\n' "$GPU_CARD" "$GPU_CARD"
-        # O cosmic-comp escolhe a GPU de render sozinho e pega a Boot VGA, igual ao KWin e ao
-        # mutter: em 12/09/2026 ele renderizava na 3090 e copiava pela PCIe pra AMD, e a tela
-        # parecia travada mesmo com os dois monitores a 144 Hz. Aceita o caminho pci- direto.
-        # Pelo par vendor:device, nao pelo `pci-...`: nesse formato o cosmic-comp 1.8 le o
-        # symlink de by-path e tenta abrir o alvo relativo (`../renderD129`), que nao existe --
-        # "failed to get node from path". Com o id ele nao resolve caminho nenhum.
-        [[ -n ${GPU_IDS:-} ]] && printf 'COSMIC_RENDER_DEVICE=%s\n' "$GPU_IDS"
     } > "$envdir/50-dotfiles.conf"
-    ok "~/.config/environment.d/50-dotfiles.conf (telas na $GPU_DRIVER, $GPU_PCI)"
-
-    # O mutter nao tem variavel equivalente: ele elege a GPU primaria pela Boot VGA e pegava
-    # a 3090, desenhando GNOME inteiro nos dummy plugs dela -- monitor real ficava na tela
-    # azul, sem painel nem login. As duas tags valem tambem no gdm, que roda como outro
-    # usuario e nao le environment.d nenhum.
-    local regras="# Gerado por setup.sh graficos -- nao editar a mao.
-SUBSYSTEM==\"drm\", KERNEL==\"card[0-9]*\", ENV{ID_PATH}==\"pci-$GPU_PCI\", TAG+=\"mutter-device-preferred-primary\""
-    local outra
-    for outra in ${GPU_OUTRAS:-}; do
-        regras+="
-SUBSYSTEM==\"drm\", KERNEL==\"card[0-9]*\", ENV{ID_PATH}==\"pci-$outra\", TAG+=\"mutter-device-ignore\""
-    done
-    printf '%s\n' "$regras" | sudo tee /etc/udev/rules.d/61-dotfiles-gpu.rules >/dev/null \
-        && ok "/etc/udev/rules.d/61-dotfiles-gpu.rules (primaria do mutter na $GPU_DRIVER)" \
-        || falha "nao consegui gravar a regra de udev da GPU primaria"
-    sudo udevadm control --reload >/dev/null 2>&1
-    sudo udevadm trigger --subsystem-match=drm >/dev/null 2>&1
+    ok "~/.config/environment.d/50-dotfiles.conf"
 
     # Env gravado que so vale no proximo login nao serve: aplica tambem no systemd --user
     # desta sessao, pra todo app aberto daqui pra frente ja nascer com os valores certos.
@@ -445,9 +404,7 @@ SUBSYSTEM==\"drm\", KERNEL==\"card[0-9]*\", ENV{ID_PATH}==\"pci-$outra\", TAG+=\
     done < "$envdir/50-dotfiles.conf"
     ok "variaveis aplicadas no systemd --user desta sessao"
 
-    # O SDDM nao le environment.d: sessao que ele abre (todo desktop menos o GNOME, que usa
-    # gdm) nasceria sem essas variaveis, e sem AQ_DRM_DEVICES o Hyprland desenha tambem na
-    # 3090, trazendo os dummy plugs dela como tela. O /etc/environment o pam_env le sempre.
+    # O SDDM nao le environment.d. O /etc/environment o pam_env le sempre.
     local bloco_ini="# dotfiles: inicio (setup.sh graficos) -- nao editar a mao"
     local bloco_fim="# dotfiles: fim"
     local atual novo
@@ -465,158 +422,13 @@ $bloco_fim"
     bash "$DOTFILES_DIR/bin/apply-screens.sh" \
         && ok "layout de tela aplicado" \
         || falha "apply-screens.sh nao aplicou o layout"
-
-    # A tela de login do gdm e outro mutter, com config propria: sem copiar isto, o login
-    # nasce sem a rotacao e com a tela primaria trocada. O arquivo so existe depois que uma
-    # sessao do GNOME aplicou o layout -- quem aplica e o bin/apply-screens.sh.
-    #
-    # O gdm novo nao tem mais usuario fixo `gdm`: o greeter roda com usuario dinamico e a
-    # config dele mora em /var/lib/gdm/seat0/config. Por isso o dono sai do proprio diretorio,
-    # e nao de um nome -- o uid muda de instalacao pra instalacao.
-    local gdmcfg=""
-    for gdmcfg in /var/lib/gdm/seat*/config /var/lib/gdm/.config; do
-        [[ -d $gdmcfg ]] && break || gdmcfg=""
-    done
-    if [[ -f "$HOME/.config/monitors.xml" && -n $gdmcfg ]]; then
-        local dono
-        dono="$(sudo stat -c '%u:%g' "$gdmcfg")"
-        sudo install -o "${dono%%:*}" -g "${dono##*:}" -m 644                 "$HOME/.config/monitors.xml" "$gdmcfg/monitors.xml" \
-            && ok "$gdmcfg/monitors.xml (tela de login com o mesmo layout)" \
-            || falha "nao consegui copiar o monitors.xml pro gdm"
-    fi
 }
 
 etapa_wallpaper() {
     log "papel de parede nos dois monitores"
     bash "$DOTFILES_DIR/bin/apply-wallpaper.sh" \
-        && ok "arte deitada no principal, em pe no girado (onde o desktop separa)" \
+        && ok "arte deitada no principal, em pe no girado" \
         || falha "apply-wallpaper.sh falhou"
-}
-
-etapa_cosmic() {
-    log "COSMIC: barra, atalhos, teclado e os forks do painel"
-    if [[ $DE != cosmic ]]; then
-        ok "desktop e $DE, etapa do COSMIC pulada"
-        return
-    fi
-
-    # Semente, nao espelho: o cosmic-settings e o proprio painel gravam nesses arquivos (fixar
-    # um app pelo clique direito, por exemplo), entao symlink do stow nao serve. Copia por cima
-    # so as chaves que o repo conhece; o resto de ~/.config/cosmic fica como esta. O `output`
-    # do painel fica de fora de proposito: o conector muda de nome e quem cuida dele e o
-    # bin/apply-screens.sh.
-    local origem="$DOTFILES_DIR/state/cosmic" destino="${XDG_CONFIG_HOME:-$HOME/.config}/cosmic"
-    local n=0 f rel
-    while IFS= read -r -d '' f; do
-        rel="${f#"$origem"/}"
-        mkdir -p "$destino/$(dirname "$rel")"
-        if ! cmp -s "$f" "$destino/$rel"; then
-            # Atomico: o painel le a chave por inotify no instante que ela muda, e um cp
-            # trunca antes de escrever -- ele leria o arquivo pela metade.
-            cp "$f" "$destino/$rel.tmp" && mv "$destino/$rel.tmp" "$destino/$rel"
-            n=$((n+1))
-        fi
-    done < <(find "$origem" -type f -print0)
-    ok "$n chave(s) do COSMIC atualizada(s) em ~/.config/cosmic (as demais ja batiam)"
-
-    # App GTK le o cursor do gsettings, nao do XCURSOR_THEME; o cosmic-settings-daemon replica
-    # so o icon_theme pra la. Vale na hora.
-    if command -v gsettings >/dev/null 2>&1; then
-        gsettings set org.gnome.desktop.interface cursor-theme capitaine-cursors-light 2>/dev/null
-        gsettings set org.gnome.desktop.interface cursor-size 24 2>/dev/null
-    fi
-
-    # Nome dos apps sem "COSMIC" no fim e em portugues do Brasil, nao de Portugal.
-    bash "$DOTFILES_DIR/bin/cosmic-app-names.sh" || falha "cosmic-app-names.sh falhou"
-
-    # Os forks da org ReCosmicLabs, compilados e instalados em ~/.local/bin.
-    bash "$DOTFILES_DIR/bin/cosmic-forks.sh" || falha "cosmic-forks.sh falhou"
-}
-
-etapa_vm() {
-    log "VM w11: vfio, kvmfr, hooks e firmware"
-
-    # Sem IOMMU nao existe passthrough: o vfio-pci ate prende a placa, mas nao ha grupo pra
-    # entregar pra VM. Nao vem de graca em instalacao nova -- estava na cmdline desta maquina
-    # so porque alguem pos na mao um dia. `transparent_hugepage=always` e o que deixa o XML
-    # dispensar hugepage estatica (ver comentario no w11-3090.xml).
-    local params=(transparent_hugepage=always)
-    if grep -qi 'AuthenticAMD' /proc/cpuinfo; then
-        params+=(amd_iommu=on iommu=pt)
-    else
-        params+=(intel_iommu=on iommu=pt)
-    fi
-    bash "$DOTFILES_DIR/bin/kernel-params.sh" "${params[@]}" \
-        || falha "parametros de kernel do IOMMU nao gravados"
-
-    # Saida de emergencia: a mesma entry, com o vfio_pci bloqueado. Sem ela, uma 3090 presa
-    # no vfio com a VM quebrada deixa o host sem jeito de devolver a placa. O add_kernel_params
-    # so acrescenta parametro em entry existente -- nunca cria esta, entao ela morre no format.
-    if sudo test -d /boot/loader/entries && sudo test -f /boot/loader/entries/arch.conf; then
-        if sudo test -f /boot/loader/entries/arch-sem-vfio.conf; then
-            ok "entry 'sem vfio' ja existe"
-        else
-            sudo sed -e 's|^title \(.*\))[[:space:]]*$|title \1, sem vfio)|' \
-                     -e 's|^title \([^(]*\)$|title \1 (sem vfio)|' \
-                     -e 's|^options \(.*\) rw |options \1 rw module_blacklist=vfio_pci |' \
-                /boot/loader/entries/arch.conf \
-                | sudo tee /boot/loader/entries/arch-sem-vfio.conf >/dev/null \
-                && ok "/boot/loader/entries/arch-sem-vfio.conf criada a partir da arch.conf"
-        fi
-    fi
-
-    # prepare.sh ja e idempotente (so cria win.raw e baixa o virtio-win se faltarem) e ja
-    # chama o kvmfr.sh sozinho, que faz o dkms, o modules-load.d e o cgroup_device_acl.
-    DOTFILES_DIR="$DOTFILES_DIR" bash "$DOTFILES_DIR/vm/prepare.sh" || falha "vm/prepare.sh falhou"
-
-    # O vfio-enable.sh roda mkinitcpio -P inteiro, que e lento: so vale a pena quando a 3090
-    # ainda nao esta presa. Ele tem guarda propria e aborta sozinho se a RX 550 nao estiver
-    # desenhando, entao rodar aqui nao arrisca deixar o host sem tela.
-    if lspci -nnk -d 10de:2204: 2>/dev/null | grep -q 'Kernel driver in use: vfio-pci'; then
-        ok "3090 ja esta no vfio-pci"
-    elif [[ -f /etc/modprobe.d/vfio.conf ]] && grep -q '10de:2204' /etc/modprobe.d/vfio.conf; then
-        ok "vfio ja configurado, falta reiniciar pra valer"
-    else
-        DOTFILES_DIR="$DOTFILES_DIR" bash "$DOTFILES_DIR/vm/vfio-enable.sh" \
-            || falha "vfio-enable.sh abortou (confira se a RX 550 esta montada e desenhando)"
-    fi
-
-    # Vypr: app da VM como janela nativa (fork eualexandrerrr/Vypr), binarios em ~/.local/bin,
-    # regiao /dev/shm/vypr, chave e config. O lado Windows e o `vm/vypr.sh guest`, uma vez.
-    bash "$DOTFILES_DIR/vm/vypr.sh" || falha "vypr.sh falhou"
-}
-
-etapa_ddcutil() {
-    log "i2c-dev pro ddcutil (troca de entrada do monitor)"
-    if printf 'i2c-dev\n' | sudo cmp -s - /etc/modules-load.d/i2c-dev.conf 2>/dev/null; then
-        ok "/etc/modules-load.d/i2c-dev.conf ja correto"
-    else
-        printf 'i2c-dev\n' | sudo tee /etc/modules-load.d/i2c-dev.conf >/dev/null
-        sudo modprobe i2c-dev
-        ok "/etc/modules-load.d/i2c-dev.conf"
-    fi
-
-    printf '%s\n' \
-        '[Unit]' \
-        'Description=ASUS na entrada HDMI (RX 550) no boot' \
-        'After=systemd-modules-load.service systemd-udev-settle.service' \
-        'Before=display-manager.service' \
-        'StartLimitBurst=5' \
-        '' \
-        '[Service]' \
-        'Type=oneshot' \
-        'TimeoutStartSec=20' \
-        'Restart=on-failure' \
-        'RestartSec=3' \
-        'ExecStart=/usr/bin/ddcutil --model XG27ACS setvcp 60 x11' \
-        '' \
-        '[Install]' \
-        'WantedBy=multi-user.target' \
-        | sudo tee /etc/systemd/system/monitor-hdmi.service >/dev/null \
-        && sudo systemctl daemon-reload \
-        && sudo systemctl enable monitor-hdmi.service >/dev/null 2>&1 \
-        && ok "monitor-hdmi.service (ASUS abre no HDMI a cada boot)" \
-        || falha "monitor-hdmi.service nao habilitado"
 }
 
 etapa_notificacoes() {
@@ -717,9 +529,13 @@ JSON
 
 etapa_painel() {
     log "barra de tarefas: lancadores, icone de audio, badge de grupo e fonte"
-    "$DOTFILES_DIR/bin/apply-launchers.sh" \
-        && ok "Dolphin, Chrome, Discord e VS Code fixados, icone de audio desligado" \
-        || falha "nao consegui ajustar a barra de tarefas"
+    if /usr/bin/systemctl --user is-active --quiet plasma-plasmashell.service; then
+        "$DOTFILES_DIR/bin/apply-panel.sh" \
+            && ok "barra embaixo com menu e icones no centro, Dolphin, Chrome, Discord e VS Code fixados" \
+            || falha "nao consegui montar a barra de tarefas"
+    else
+        ok "sem sessao grafica agora: a barra e montada no primeiro login (apply-panel.service)"
+    fi
 
     "$DOTFILES_DIR/bin/apply-task-group-icon.sh" \
         && ok "badge de + nas janelas agrupadas removido do tema" \
@@ -756,7 +572,7 @@ etapa_servicos() {
     #  - o restore nativo do Plasma, que cobre app que fala o protocolo de sessao;
     #  - o session-apps.service, pros que nao falam (Chrome, Discord, Electron em geral),
     #    que guarda a lista de scopes ao sair e reabre no login.
-    if [[ $DE == kde ]] && command -v kwriteconfig6 >/dev/null 2>&1; then
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file ksmserverrc --group General --key loginMode restorePreviousLogout \
             && ok "Plasma restaura a sessao anterior no login" \
             || falha "nao consegui gravar o ksmserverrc"
@@ -764,14 +580,10 @@ etapa_servicos() {
 
     /usr/bin/systemctl --user daemon-reload >/dev/null 2>&1 || true
 
-    /usr/bin/systemctl --user enable vm-audio-acl.service >/dev/null 2>&1 \
-        && ok "vm-audio-acl.service habilitado" \
-        || falha "vm-audio-acl.service nao habilitado"
-
-    # As duas entram por graphical-session.target: como .desktop de autostart nao davam
+    # As tres entram por graphical-session.target: como .desktop de autostart nao davam
     # certo -- o gerador do systemd nao expande $HOME no Exec e as units falhavam todo boot.
-    /usr/bin/systemctl --user enable apply-screens.service session-apps.service >/dev/null 2>&1 \
-        && ok "apply-screens e session-apps ligadas na sessao grafica" \
+    /usr/bin/systemctl --user enable apply-screens.service apply-panel.service session-apps.service >/dev/null 2>&1 \
+        && ok "apply-screens, apply-panel e session-apps ligadas na sessao grafica" \
         || falha "units de sessao grafica nao habilitadas"
 
     /usr/bin/systemctl --user enable session-apps.timer >/dev/null 2>&1 \
@@ -794,15 +606,12 @@ etapa_servicos() {
 
     # No Wayland o cliente nao escolhe onde nasce: o setBounds({x,y}) do Electron e
     # aceito pelo app e ignorado pelo compositor -- o painel loga que foi pro vertical
-    # e o KWin mantem ele no ASUS. No Hyprland o proprio app contornava por hyprctl,
-    # que aqui nao existe. Entao quem prende e a regra de janela, do lado do KWin:
+    # e o KWin mantem ele no ASUS. Entao quem prende e a regra de janela, do lado do KWin:
     # plasma/.config/kwinrulesrc, que a etapa `links` ja colocou no lugar. A geometria
     # e a mesma que o apply-screens.sh fixa no vertical (0,0 1080x1920), e a classe da
     # janela e "RicePanel" com maiuscula, apesar do --class=ricepanel -- dai o regex la.
     # Aqui so falta avisar o KWin, que le o arquivo uma vez e nao fica vigiando.
-    if [[ $DE != kde ]]; then
-        ok "regra de janela do RicePanel e do KWin, pulada em $DE"
-    elif [[ -f "$HOME/.config/kwinrulesrc" ]]; then
+    if [[ -f "$HOME/.config/kwinrulesrc" ]]; then
         qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 \
             && ok "regra de janela do RicePanel recarregada no KWin" \
             || falha "KWin nao recarregou (sessao grafica de pe?)"
@@ -822,15 +631,12 @@ etapa_servicos() {
 
     # O drkonqi fica 30 min esperando crash pendente e morre por timeout todo boot, sujando
     # o --failed. Mascarado: o DrKonqi continua abrindo quando um app trava na frente dele.
-    # E unit do KDE: em outro desktop nem existe pra mascarar.
-    if [[ $DE == kde ]]; then
-        /usr/bin/systemctl --user mask drkonqi-coredump-pickup.service >/dev/null 2>&1 \
-            && ok "drkonqi-coredump-pickup mascarado" \
-            || falha "nao consegui mascarar o drkonqi-coredump-pickup"
-    fi
+    /usr/bin/systemctl --user mask drkonqi-coredump-pickup.service >/dev/null 2>&1 \
+        && ok "drkonqi-coredump-pickup mascarado" \
+        || falha "nao consegui mascarar o drkonqi-coredump-pickup"
 }
 
-ETAPAS=(links home perfil arquivos sistema graficos wallpaper cosmic vm ddcutil energia atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos)
+ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos)
 
 if [[ ${1:-} == --lista ]]; then
     printf 'etapas: %s\n' "${ETAPAS[*]}"
@@ -846,21 +652,8 @@ else
     pedidas=("${ETAPAS[@]}")
 fi
 
-# Tira as etapas de KDE da lista antes de contar, senao o [n/total] mente.
-if [[ $DE != kde ]]; then
-    puladas=()
-    restantes=()
-    for p in "${pedidas[@]}"; do
-        if etapa_e_de_kde "$p"; then puladas+=("$p"); else restantes+=("$p"); fi
-    done
-    if (( ${#puladas[@]} )); then
-        printf '%s  --%s desktop e %s: pulando etapa(s) de KDE: %s\n' "$YEL" "$END" "$DE" "${puladas[*]}"
-    fi
-    pedidas=("${restantes[@]}")
-fi
-
 TOTAL=${#pedidas[@]}
-printf '%s==>%s setup dos dotfiles em %s (desktop: %s)\n' "$BLU" "$END" "$(date '+%d/%m/%Y %H:%M:%S')" "$DE"
+printf '%s==>%s setup dos dotfiles em %s\n' "$BLU" "$END" "$(date '+%d/%m/%Y %H:%M:%S')"
 for p in "${pedidas[@]}"; do "etapa_$p"; done
 
 printf '\n'

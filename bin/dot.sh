@@ -68,26 +68,10 @@ erros() {
 }
 
 status() {
-    local faltou=0 bin de dm binarios conf
+    local faltou=0 bin dm binarios conf
 
-    # Desktop escolhido no install.sh; sem o arquivo, kde (o unico com config versionada).
-    de="$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/de" 2>/dev/null)"
-    de="${de:-kde}"
-    # Mesma tabela do de_binarios/de_dm do install.sh -- desktop novo entra nos dois lugares.
-    case "$de" in
-        kde)       binarios="startplasma-wayland plasmashell systemsettings"; dm=sddm ;;
-        gnome)     binarios="gnome-shell nautilus";                           dm=gdm  ;;
-        xfce)      binarios="xfce4-session thunar";                           dm=sddm ;;
-        cinnamon)  binarios="cinnamon-session nemo";                          dm=sddm ;;
-        mate)      binarios="mate-session caja";                              dm=sddm ;;
-        lxqt)      binarios="lxqt-session pcmanfm-qt openbox";                dm=sddm ;;
-        budgie)    binarios="budgie-desktop nemo";                            dm=sddm ;;
-        cosmic)    binarios="cosmic-session cosmic-files";                    dm=sddm ;;
-        hyprland)  binarios="Hyprland waybar";                                dm=sddm ;;
-        nandoroid) binarios="Hyprland quickshell";                            dm=sddm ;;
-        *)         binarios="";                                               dm=sddm ;;
-    esac
-    printf '%sok%s desktop %s\n' "$GRN" "$END" "$de"
+    dm=sddm
+    binarios="startplasma-wayland plasmashell systemsettings dolphin"
 
     for bin in $binarios stow; do
         command -v "$bin" >/dev/null 2>&1 \
@@ -99,89 +83,37 @@ status() {
         && printf '%sok%s %s habilitado\n' "$GRN" "$END" "$dm" \
         || { printf '%s!!%s %s nao habilitado, o boot cai na tty -- sudo systemctl enable %s.service\n' "$RED" "$END" "$dm" "$dm"; faltou=1; }
 
-    [[ $dm == gdm ]] && conf=/etc/gdm/custom.conf || conf=/etc/sddm.conf.d/10-dotfiles.conf
+    conf=/etc/sddm.conf.d/10-dotfiles.conf
     [[ -f $conf ]] \
         && printf '%sok%s autologin configurado\n' "$GRN" "$END" \
         || { printf '%s!!%s %s ausente\n' "$YEL" "$END" "$conf"; faltou=1; }
 
-    # Pacote de desktop que nao e o escolhido = instalado e sem uso. Compara so o que e
-    # exclusivo do outro desktop: o que a base ou o desktop atual tambem pedem nao conta.
-    local dir="${DOTFILES_DIR:-$HOME/.dotfiles}" outro sobra meus
-    if [[ -d $dir/packages ]]; then
-        meus="$(cat "$dir/packages.txt" "$dir/packages/$de.txt" 2>/dev/null | grep -vE '^\[|^#|^[[:space:]]*$')"
-        sobra=""
-        for outro in "$dir"/packages/*.txt; do
-            [[ $(basename "$outro" .txt) == "$de" ]] && continue
-            while read -r p; do
-                [[ -n $p ]] || continue
-                grep -qx "$p" <<<"$meus" && continue
-                pacman -Qq "$p" >/dev/null 2>&1 && sobra+="$p "
-            done < <(grep -vE '^\[|^#|^[[:space:]]*$' "$outro")
-        done
-        [[ -z $sobra ]] \
-            && printf '%sok%s nenhum pacote de outro desktop instalado\n' "$GRN" "$END" \
-            || printf '%s!!%s pacotes de outro desktop instalados sem uso: %s-- sudo pacman -Rns %s\n' "$YEL" "$END" "$sobra" "$sobra"
-    fi
-
     local u
-    for u in ricepanel.service vm-audio-acl.service apply-screens.service \
+    for u in ricepanel.service apply-screens.service apply-panel.service \
              session-apps.service apply-screens.timer session-apps.timer deploy-peds.timer; do
         /usr/bin/systemctl --user is-enabled "$u" >/dev/null 2>&1 \
             && printf '%sok%s %s\n' "$GRN" "$END" "$u" \
             || printf '%s!!%s %s nao habilitado -- systemctl --user enable %s\n' "$YEL" "$END" "$u" "$u"
     done
 
-    local desenha="" conector card drv
-    for conector in /sys/class/drm/card*-*/status; do
-        [[ -e $conector ]] || continue
-        [[ $(cat "$conector") == connected ]] || continue
-        card="$(basename "$(dirname "$conector")")"; card="${card%%-*}"
-        drv="$(basename "$(readlink -f "/sys/class/drm/$card/device/driver" 2>/dev/null)")"
-        [[ -n $drv && $drv != . ]] && { desenha="$drv"; break; }
-    done
-
-    if [[ -n $desenha ]]; then
-        printf '%sok%s telas desenhadas pela %s (%s)\n' "$GRN" "$END" "$desenha" "$card"
-        local ambiente glx libva
-        ambiente="$(systemctl --user show-environment 2>/dev/null)"
-        glx="$(grep -m1 '^__GLX_VENDOR_LIBRARY_NAME=' <<<"$ambiente")"; glx="${glx#*=}"
-        libva="$(grep -m1 '^LIBVA_DRIVER_NAME=' <<<"$ambiente")"; libva="${libva#*=}"
-        if [[ $desenha != nvidia && -n $glx ]]; then
-            printf '%s!!%s __GLX_VENDOR_LIBRARY_NAME=%s com as telas na %s: o Electron nao importa o dmabuf e cai em swiftshader (CPU)\n' \
-                "$RED" "$END" "$glx" "$desenha"; faltou=1
-        fi
-        if [[ $desenha != nvidia && $libva == nvidia ]]; then
-            printf '%s!!%s LIBVA_DRIVER_NAME=nvidia com as telas na %s: sem aceleracao de video\n' \
-                "$RED" "$END" "$desenha"; faltou=1
-        fi
-
-        # A GPU primaria do mutter vem de tag de udev, nao de variavel: sem a tag o GNOME
-        # nasce na Boot VGA -- a 3090 -- e desenha nos dummy plugs dela, deixando o monitor
-        # real na tela azul. A etapa `graficos` grava a regra.
-        local tags
-        tags="$(udevadm info "/dev/dri/$card" 2>/dev/null | grep -m1 '^E: CURRENT_TAGS=')"
-        if [[ $tags == *mutter-device-preferred-primary* ]]; then
-            printf '%sok%s %s marcada como GPU primaria do mutter\n' "$GRN" "$END" "$card"
-        else
-            printf '%s!!%s %s sem a tag mutter-device-preferred-primary -- rode setup.sh graficos\n' \
-                "$RED" "$END" "$card"; faltou=1
-        fi
-
-        # Nao basta o driver certo nas variaveis: o KWin escolhe a placa de render sozinho e
-        # em 11/09/2026 escolheu a 3090, compondo o desktop nela pra copiar pela PCIe ate a
-        # AMD, que e quem tem os monitores. Aparecia so como "KDE arrastado", sem erro nenhum.
-        local render
-        render="$(qdbus6 org.kde.KWin /KWin org.kde.KWin.supportInformation 2>/dev/null \
-            | grep -m1 '^OpenGL renderer string:')"
-        render="${render#*: }"
-        if [[ -n $render ]]; then
-            if [[ $desenha != nvidia && $render == *NVIDIA* ]]; then
-                printf '%s!!%s KWin renderiza na NVIDIA (%s) com as telas na %s: cada quadro atravessa a PCIe -- falta KWIN_DRM_DEVICES no env da sessao\n' \
-                    "$RED" "$END" "$render" "$desenha"; faltou=1
-            else
-                printf '%sok%s KWin renderiza em %s\n' "$GRN" "$END" "$render"
-            fi
-        fi
+    local conector render
+    if [[ $(uname -r) == *cachyos* ]]; then
+        printf '%sok%s kernel %s\n' "$GRN" "$END" "$(uname -r)"
+    else
+        printf '%s!!%s kernel %s, o CachyOS nao esta em uso\n' "$RED" "$END" "$(uname -r)"; faltou=1
+    fi
+    if [[ -d /sys/module/nvidia_drm ]]; then
+        printf '%sok%s driver nvidia carregado\n' "$GRN" "$END"
+    else
+        printf '%s!!%s driver nvidia nao carregado\n' "$RED" "$END"; faltou=1
+    fi
+    render="$(qdbus6 org.kde.KWin /KWin org.kde.KWin.supportInformation 2>/dev/null \
+        | grep -m1 '^OpenGL renderer string:')"
+    render="${render#*: }"
+    if [[ $render == *NVIDIA* ]]; then
+        printf '%sok%s KWin renderiza em %s\n' "$GRN" "$END" "$render"
+    elif [[ -n $render ]]; then
+        printf '%s!!%s KWin renderiza em %s, fora da NVIDIA\n' "$RED" "$END" "$render"; faltou=1
     fi
 
     # Keyring na maquina passa os cookies do Chrome de v10 pra v11, presos a senha de login --
@@ -193,18 +125,17 @@ status() {
         printf '%sok%s sem keyring na maquina (perfil do Chrome sobrevive ao format)\n' "$GRN" "$END"
     fi
 
-    # CPU e GPU no teto vem do /etc/tmpfiles.d/99-desempenho.conf, que a etapa `sistema`
+    # CPU no teto vem do /etc/tmpfiles.d/99-desempenho.conf, que a etapa `sistema`
     # grava. Depois do format de 11/09/2026 ele faltava e ninguem percebeu: a maquina passou
     # a manha inteira em powersave.
-    local gov epp dpm
+    local gov epp
     gov="$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
     epp="$(cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference 2>/dev/null)"
-    dpm="$(cat /sys/class/drm/card0/device/power_dpm_force_performance_level 2>/dev/null)"
-    if [[ $gov == performance && $epp == performance && $dpm == high ]]; then
-        printf '%sok%s CPU e GPU no teto (governor, EPP e dpm)\n' "$GRN" "$END"
+    if [[ $gov == performance && $epp == performance ]]; then
+        printf '%sok%s CPU no teto (governor e EPP)\n' "$GRN" "$END"
     else
-        printf '%s!!%s desempenho fora do teto: governor=%s EPP=%s dpm=%s -- rode setup.sh sistema\n' \
-            "$RED" "$END" "${gov:-?}" "${epp:-?}" "${dpm:-?}"; faltou=1
+        printf '%s!!%s desempenho fora do teto: governor=%s EPP=%s -- rode setup.sh sistema\n' \
+            "$RED" "$END" "${gov:-?}" "${epp:-?}"; faltou=1
     fi
 
     local software
