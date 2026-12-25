@@ -90,7 +90,7 @@ status() {
 
     local u
     for u in ricepanel.service apply-screens.service apply-panel.service \
-             session-apps.service apply-screens.timer session-apps.timer deploy-peds.timer; do
+             session-apps.service apply-screens.timer session-apps.timer; do
         /usr/bin/systemctl --user is-enabled "$u" >/dev/null 2>&1 \
             && printf '%sok%s %s\n' "$GRN" "$END" "$u" \
             || printf '%s!!%s %s nao habilitado -- systemctl --user enable %s\n' "$YEL" "$END" "$u" "$u"

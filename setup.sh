@@ -627,16 +627,6 @@ etapa_servicos() {
         falha "~/.config/kwinrulesrc ausente, rode a etapa links"
     fi
 
-    # Deploy da pasta [peds] do Michigan, 3x por dia. Depende do repo de deploy estar clonado.
-    if [[ -x "$HOME/MichiganRoleplay/DeployFiles/autosync.sh" ]]; then
-        /usr/bin/systemctl --user enable deploy-peds.timer >/dev/null 2>&1 \
-            && /usr/bin/systemctl --user start deploy-peds.timer >/dev/null 2>&1 \
-            && ok "deploy-peds.timer habilitado" \
-            || falha "deploy-peds.timer nao habilitado"
-    else
-        falha "~/MichiganRoleplay/DeployFiles ausente, deploy-peds.timer nao habilitado"
-    fi
-
     # O drkonqi fica 30 min esperando crash pendente e morre por timeout todo boot, sujando
     # o --failed. Mascarado: o DrKonqi continua abrindo quando um app trava na frente dele.
     /usr/bin/systemctl --user mask drkonqi-coredump-pickup.service >/dev/null 2>&1 \
