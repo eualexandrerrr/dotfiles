@@ -485,7 +485,7 @@ enable_services() {
     log "habilitando servicos"
     local unit
     # fstrim mantem o TRIM do NVMe, paccache poda o cache do pacman e o resolved e quem o
-    # bin/dns-fastest.sh alimenta -- os tres estavam ligados na mao e sumiriam no format.
+    # bin/dns-secure.sh alimenta -- os tres estavam ligados na mao e sumiriam no format.
     for unit in NetworkManager.service sddm.service ananicy-cpp.service reflector.timer rtkit-daemon.service \
                 fstrim.timer paccache.timer systemd-resolved.service; do
         if sudo systemctl enable "$unit" >/dev/null 2>&1; then ok "$unit"; SERV_OK+=("$unit"); else warn "$unit nao habilitado"; SERV_FALHA+=("$unit"); fi

@@ -97,10 +97,10 @@ etapa_audio() {
 }
 
 etapa_dns() {
-    log "DNS mais rapido"
-    local sh="$DOTFILES_DIR/bin/dns-fastest.sh"
-    [[ -x $sh ]] || { falha "dns-fastest.sh ausente"; return; }
-    bash "$sh" || falha "dns-fastest.sh"
+    log "DNS criptografado"
+    local sh="$DOTFILES_DIR/bin/dns-secure.sh"
+    [[ -x $sh ]] || { falha "dns-secure.sh ausente"; return; }
+    bash "$sh" || falha "dns-secure.sh"
 }
 
 etapa_chrome() {
@@ -331,10 +331,11 @@ etapa_arquivos() {
 etapa_sistema() {
     log "tuning de sistema: zram, sysctl e desempenho maximo"
 
-    local origem arquivo
+    local origem arquivo modo
     while IFS= read -r -d '' origem; do
         arquivo="/${origem#"$DOTFILES_DIR/system/"}"
-        sudo install -Dm644 "$origem" "$arquivo" && ok "$arquivo" || falha "nao gravou $arquivo"
+        modo=644; [[ -x $origem ]] && modo=755
+        sudo install -Dm"$modo" "$origem" "$arquivo" && ok "$arquivo" || falha "nao gravou $arquivo"
     done < <(find "$DOTFILES_DIR/system" -type f -print0 | sort -z)
 
     sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=block --action=change

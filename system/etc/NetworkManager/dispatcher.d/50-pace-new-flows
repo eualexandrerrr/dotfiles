@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+dev="${1:-}"
+action="${2:-}"
+[[ $action == up && -e /sys/class/net/$dev/device && ! -d /sys/class/net/$dev/wireless ]] || exit 0
+
+tc qdisc replace dev "$dev" root handle 1: prio bands 2 priomap 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 \
+    && tc qdisc replace dev "$dev" parent 1:1 handle 10: tbf rate 20mbit burst 1600 mpu 1514 limit 1mb \
+    && tc qdisc replace dev "$dev" parent 1:2 handle 20: fq \
+    || { tc qdisc replace dev "$dev" root fq; exit 1; }
+
+nft -f - <<RULES
+table inet pace_new_flows
+delete table inet pace_new_flows
+table inet pace_new_flows {
+    chain out {
+        type filter hook postrouting priority 0; policy accept;
+        oifname "$dev" ct state new meta priority set 1:1
+    }
+}
+RULES
