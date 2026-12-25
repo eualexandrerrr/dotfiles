@@ -167,3 +167,6 @@ janelas usam o estilo Breeze com o esquema `Windows11Dark`, escrito para este re
 - [Fluent cursors](https://github.com/vinceliuice/Fluent-icon-theme/tree/master/cursors)
   (`Fluent-dark-cursors`, arquivos prontos do commit `c8a244f`) de
   [vinceliuice](https://github.com/vinceliuice), GPLv3, licença em `vendor/fluent-cursors/`.
+- Papel de parede: foto da galáxia de Andrômeda por Taavi Niittee,
+  [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Andromeda_galaxy_2023.jpg), CC0,
+  cortada para atravessar os dois monitores.

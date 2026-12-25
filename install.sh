@@ -634,7 +634,7 @@ EOF
     # Arte e avatar copiados para fora da home, que o usuario sddm nao consegue ler.
     local breeze=/usr/share/sddm/themes/breeze
     if [[ -d $breeze ]]; then
-        sudo install -Dm644 "$DOTFILES_DIR/wallpaper/Jason_and_Lucia_Robbery_landscape.jpg" \
+        sudo install -Dm644 "$DOTFILES_DIR/wallpaper/Andromeda_landscape.jpg" \
             /usr/share/backgrounds/dotfiles/login.jpg
         sudo install -Dm644 "$DOTFILES_DIR/profile/avatar.png" "/usr/share/sddm/faces/$USER.face.icon"
         printf '[General]\ntype=image\nbackground=%s\n' /usr/share/backgrounds/dotfiles/login.jpg \
