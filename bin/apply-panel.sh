@@ -34,6 +34,7 @@ tarefas.writeConfig("launchers", [
     "applications:org.kde.dolphin.desktop",
     "applications:google-chrome.desktop",
     "applications:discord.desktop",
+    "applications:termax.desktop",
     "applications:com.mitchellh.ghostty.desktop",
     "applications:code-oss.desktop"
 ]);
@@ -61,7 +62,7 @@ favoritos() {
     for app in preferred://browser org.kde.kontact.desktop applications:org.kde.kontact.desktop; do
         "${lig[@]}" org.kde.ActivityManager.ResourcesLinking.UnlinkResourceFromActivity "$agente" "$app" :global
     done
-    for app in google-chrome org.kde.dolphin discord code-oss com.mitchellh.ghostty obsidian \
+    for app in google-chrome org.kde.dolphin discord code-oss termax com.mitchellh.ghostty obsidian \
         org.kde.spectacle org.kde.gwenview mpv org.kde.plasma-systemmonitor org.kde.discover systemsettings; do
         "${lig[@]}" org.kde.ActivityManager.ResourcesLinking.LinkResourceToActivity \
             "$agente" "applications:$app.desktop" :global

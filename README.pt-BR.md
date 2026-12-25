@@ -26,7 +26,7 @@ Depois do `install.sh`, reinicie: o primeiro login gráfico roda o `setup.sh` in
 vez (`first-login.service`, registro em `~/.local/state/dotfiles/first-login.log`), e avisa quando
 dá para reiniciar de novo.
 
-Etapas do `setup.sh`: `links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos equipe`.
+Etapas do `setup.sh`: `links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos termax equipe`.
 
 ## Kernel
 

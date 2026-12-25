@@ -547,6 +547,16 @@ etapa_tema() {
         || falha "nao consegui aplicar o tema"
 }
 
+etapa_termax() {
+    log "Termax: terminal e painel da equipe de IA"
+    local instalador="$HOME/Apps/desktop/Termax/instalar.sh"
+    [[ -f "$instalador" ]] || { falha "Termax nao clonado, fica para depois"; return; }
+    command -v cargo >/dev/null 2>&1 || { falha "cargo ausente: o Termax nao compila"; return; }
+    bash "$instalador" >/dev/null 2>&1 \
+        && ok "termax instalado, com icone e lancador no menu" \
+        || falha "Termax nao compilou"
+}
+
 etapa_equipe() {
     log "equipe de agentes e IA local"
     local instalador="$HOME/Apps/desktop/Termax/equipe/instalar.sh"
@@ -627,7 +637,7 @@ etapa_servicos() {
         || falha "nao consegui mascarar o drkonqi-coredump-pickup"
 }
 
-ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos equipe)
+ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos termax equipe)
 
 if [[ ${1:-} == --lista ]]; then
     printf 'etapas: %s\n' "${ETAPAS[*]}"

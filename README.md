@@ -26,7 +26,7 @@ After `install.sh`, reboot: the first graphical login runs the whole `setup.sh` 
 (`first-login.service`, log in `~/.local/state/dotfiles/first-login.log`), and tells you when to
 reboot again.
 
-`setup.sh` steps: `links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos equipe`.
+`setup.sh` steps: `links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos termax equipe`.
 
 ## Kernel
 
