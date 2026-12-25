@@ -1,0 +1,12 @@
+[Unit]
+Description=Reabre a sessao fixada do Claude Code no login
+After=graphical-session.target plasma-plasmashell.service apply-screens.service
+PartOf=graphical-session.target
+ConditionPathExists=%h/.local/state/claude-session/id
+
+[Service]
+Type=exec
+ExecStart=%h/.dotfiles/bin/claude-session.sh open
+
+[Install]
+WantedBy=graphical-session.target

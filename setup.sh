@@ -563,6 +563,10 @@ etapa_servicos() {
         && ok "apply-screens, apply-panel e session-apps ligadas na sessao grafica" \
         || falha "units de sessao grafica nao habilitadas"
 
+    /usr/bin/systemctl --user enable claude-session.service >/dev/null 2>&1 \
+        && ok "claude-session.service habilitado" \
+        || falha "claude-session.service nao habilitado"
+
     /usr/bin/systemctl --user enable session-apps.timer >/dev/null 2>&1 \
         && /usr/bin/systemctl --user start session-apps.timer >/dev/null 2>&1 \
         && ok "session-apps.timer habilitado" \

@@ -38,7 +38,7 @@ makedepends=('git' 'nodejs' 'npm' 'librsvg' 'python' 'desktop-file-utils' 'zip' 
 provides=('vscode' 'code')
 conflicts=('code')
 options=('!strip' '!debug')
-source=(vscode::"git+ssh://git@github.com/eualexandrerrr/vscode.git#branch=main"
+source=(vscode::"git+https://github.com/eualexandrerrr/vscode.git#branch=main"
         'code.mjs'
         'code.sh'
         'product_json.diff'
