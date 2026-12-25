@@ -220,6 +220,13 @@ etapa_claude() {
             && ok "~/.claude/$item" \
             || falha "~/.claude/$item nao copiado"
     done
+
+    local memorias="$HOME/Claude/ferramentas/ligar-memorias.sh"
+    if [[ -x $memorias ]]; then
+        "$memorias" >/dev/null \
+            && ok "memorias do Claude ligadas ao cofre" \
+            || falha "memorias do Claude: rode $memorias"
+    fi
 }
 
 CONSOLE_TIRAR=(quiet nvidia_drm.fbdev=1 nvidia_drm.fbdev=0 loglevel=3 rd.udev.log_level=3)
