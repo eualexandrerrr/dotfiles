@@ -1,0 +1,5 @@
+[Unit]
+Description=Claude Code sessions
+
+[Slice]
+CPUWeight=50

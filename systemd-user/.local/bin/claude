@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+real=/usr/bin/claude
+grep -q '/agents\.slice/' /proc/self/cgroup 2>/dev/null && exec "$real" "$@"
+if [[ -t 0 && -t 1 ]]; then
+    timeout 5 /usr/bin/python3 -ISE "$HOME/.dotfiles/bin/mcp-lazy-apply.py" 2>/dev/null
+    if systemd-run --user --scope --quiet --collect --slice=agents.slice true 2>/dev/null; then
+        exec systemd-run --user --scope --quiet --collect --slice=agents.slice \
+            -p MemoryMax=24G -p OOMPolicy=continue -- "$real" "$@"
+    fi
+fi
+exec "$real" "$@"

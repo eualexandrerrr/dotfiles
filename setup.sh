@@ -221,6 +221,10 @@ etapa_claude() {
             || falha "~/.claude/$item nao copiado"
     done
 
+    python3 -ISE "$DOTFILES_DIR/bin/mcp-lazy-apply.py" \
+        && ok "servidores MCP so ligam quando usados" \
+        || falha "mcp-lazy-apply.py falhou"
+
     local memorias="$HOME/Claude/ferramentas/ligar-memorias.sh"
     if [[ -x $memorias ]]; then
         "$memorias" >/dev/null \
