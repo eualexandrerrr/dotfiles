@@ -42,7 +42,7 @@ Se um dia precisar, esta tudo no historico do git, no commit anterior a essa lim
 
 ```
 ~/.dotfiles/setup.sh [etapa...]
-# links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos
+# links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos
 ```
 
 **Nome de pasta, arquivo e unit sempre em ingles.** Este repo e publico: `secrets/`, nao

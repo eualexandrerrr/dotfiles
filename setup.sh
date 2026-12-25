@@ -517,6 +517,20 @@ etapa_painel() {
     fi
 }
 
+etapa_janelas() {
+    log "janelas novas no monitor principal e minimizar tudo menos o RicePanel"
+    "$DOTFILES_DIR/bin/apply-windows.sh" \
+        && ok "janela nova abre no principal; Meta+D e Alt+D poupam o RicePanel" \
+        || falha "script de janelas do KWin nao entrou"
+}
+
+etapa_carteira() {
+    log "carteira do KDE desligada"
+    "$DOTFILES_DIR/bin/disable-wallet.sh" \
+        && ok "KWallet desligado, nenhum app consegue abrir" \
+        || falha "nao consegui desligar o KWallet"
+}
+
 etapa_tema() {
     log "tema no tom do Windows 11"
     bash "$DOTFILES_DIR/bin/win11-icons.sh" || falha "icones do Windows 11 nao baixados"
@@ -596,7 +610,7 @@ etapa_servicos() {
         || falha "nao consegui mascarar o drkonqi-coredump-pickup"
 }
 
-ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos)
+ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos)
 
 if [[ ${1:-} == --lista ]]; then
     printf 'etapas: %s\n' "${ETAPAS[*]}"

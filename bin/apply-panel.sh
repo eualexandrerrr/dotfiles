@@ -43,7 +43,7 @@ tarefas.writeConfig("indicateAudioStreams", false);
 barra.addWidget("org.kde.plasma.panelspacer");
 barra.addWidget("org.kde.plasma.systemtray");
 barra.addWidget("org.kde.plasma.digitalclock");
-barra.addWidget("org.kde.plasma.showdesktop");
+barra.addWidget("org.kde.plasma.minimizeall");
 if (tarefas && barra.widgetIds.length >= 7) {
     for (var i = 0; i < antigos.length; i++) antigos[i].remove();
     print("barra montada");

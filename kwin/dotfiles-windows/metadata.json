@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "dotfiles-windows",
+        "Name": "Dotfiles Windows",
+        "Description": "Opens new windows on the main monitor and minimizes everything except RicePanel",
+        "License": "MIT",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}
