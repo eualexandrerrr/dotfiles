@@ -147,6 +147,9 @@ python-google-auth
 python-pyjwt
 python-requests
 
+[repo-oficial:ia-local]
+ollama-cuda
+
 [repo-oficial:painel-segundo-monitor]
 # RicePanel em Rust (25/12/2026): paginas em WebKitGTK sobre layer-shell; o GStreamer toca o video.
 webkit2gtk-4.1

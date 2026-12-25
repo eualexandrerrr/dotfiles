@@ -323,7 +323,7 @@ etapa_arquivos() {
             && ok "busca de arquivos so pelo nome, sem ler o conteudo" \
             || falha "nao configurei a busca de arquivos"
         local pasta
-        for pasta in Android Apps MichiganRoleplay Perfil rascunhos win; do
+        for pasta in Android Apps MichiganRoleplay Perfil; do
             [[ -d "$HOME/$pasta" ]] && balooctl6 config add excludeFolders "$HOME/$pasta" >/dev/null 2>&1
         done
         ok "busca de arquivos fora das pastas de codigo"
@@ -547,6 +547,15 @@ etapa_tema() {
         || falha "nao consegui aplicar o tema"
 }
 
+etapa_equipe() {
+    log "equipe de agentes e IA local"
+    local instalador="$HOME/Apps/desktop/Termax/equipe/instalar.sh"
+    [[ -f "$instalador" ]] || { falha "Termax nao clonado, equipe fica para depois"; return; }
+    bash "$instalador" \
+        && ok "agentes acordam a cada 5 minutos, IA local so sobe quando usada" \
+        || falha "equipe de agentes nao instalada"
+}
+
 etapa_servicos() {
     log "servicos de usuario e restauracao da sessao"
 
@@ -618,7 +627,7 @@ etapa_servicos() {
         || falha "nao consegui mascarar o drkonqi-coredump-pickup"
 }
 
-ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos)
+ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos equipe)
 
 if [[ ${1:-} == --lista ]]; then
     printf 'etapas: %s\n' "${ETAPAS[*]}"
