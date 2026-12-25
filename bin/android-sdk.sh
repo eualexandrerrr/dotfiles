@@ -42,7 +42,7 @@ declare -A HARDWARE=(
     [hw.gpu.mode]=host
     [hw.keyboard]=yes
     [showDeviceFrame]=no
-    [disk.dataPartition.size]=8G
+    [disk.dataPartition.size]=16G
 )
 
 GRN=$'\e[32m'; YEL=$'\e[33m'; RED=$'\e[31m'; END=$'\e[0m'
@@ -145,7 +145,7 @@ ajustes = {
     'showDeviceFrame': 'no',
 }
 if not os.path.exists(os.path.join(os.path.dirname(arq), 'userdata-qemu.img')):
-    ajustes['disk.dataPartition.size'] = '8G'
+    ajustes['disk.dataPartition.size'] = '16G'
 fora, vistas = [], set()
 for linha in open(arq).read().splitlines():
     m = re.match(r'^\s*([^=\s]+)\s*=\s*(.*)$', linha)
