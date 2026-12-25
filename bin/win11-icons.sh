@@ -6,7 +6,7 @@ set -euo pipefail
 REPO=https://github.com/yeyushengfan258/Win11-icon-theme.git
 COMMIT=a5b460a407da143b32f19a503d7fcebb3edf2371
 DESTINO="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
-MARCA="$DESTINO/Win11-dark/.dotfiles-$COMMIT-v3"
+MARCA="$DESTINO/Win11-dark/.dotfiles-$COMMIT-v4"
 [[ -f $MARCA ]] && exit 0
 
 tmp="$(mktemp -d)"
@@ -69,4 +69,17 @@ pequeno "$W/apps/scalable/com.endlessm.photos.svg" places folder-pictures folder
 pequeno "$W/mimes/scalable/video-x-generic.svg" places folder-videos folder-video
 pequeno "$W/apps/scalable/network-workgroup.svg" places network-workgroup folder-network folder-remote
 pequeno "$W/apps/scalable/drive-removable-media.svg" devices drive-harddisk drive-harddisk-root drive-removable-media
+# Botao do menu com o logo do Arch no lugar do logo do Windows, com folga em volta para ficar
+# do tamanho dos outros icones da barra.
+arch="$tmp/arch.svg"
+cat > "$arch" <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-20 -20 296 296"><path fill="#1793d1" fill-rule="evenodd" d="m127.98 12.07c-10.316 25.309-16.543 41.855-28.031 66.41 7.043 7.4609 15.691 16.156 29.734 25.977-15.098-6.207-25.395-12.445-33.094-18.918-14.703 30.68-37.742 74.391-84.492 158.39 36.746-21.219 65.23-34.293 91.773-39.289-1.1406-4.8945-1.7852-10.195-1.7422-15.734l0.042969-1.1719c0.58203-23.551 12.828-41.645 27.336-40.418 14.508 1.2266 25.781 21.316 25.199 44.867-0.10938 4.4219-0.60938 8.6914-1.4805 12.641 26.258 5.1328 54.438 18.18 90.684 39.105-7.1484-13.156-13.527-25.016-19.621-36.316-9.5938-7.4336-19.605-17.117-40.023-27.594 14.035 3.6406 24.082 7.8516 31.914 12.555-61.941-115.32-66.957-130.66-88.199-180.5z"/></svg>
+SVG
+for tema in Win11 Win11-dark; do
+    for menu in "$DESTINO/$tema"/*/*/start-here{,-symbolic,-kde,-kde-symbolic,-kde-plasma,-kde-plasma-symbolic}.svg; do
+        [[ -e $menu || -L $menu ]] || continue
+        rm -f "$menu"
+        cp "$arch" "$menu"
+    done
+done
 : > "$MARCA"
