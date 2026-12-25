@@ -1,0 +1,12 @@
+[Unit]
+Description=Termina a configuracao do desktop no primeiro login
+After=graphical-session.target plasma-plasmashell.service
+ConditionPathExists=!%h/.local/state/dotfiles/first-login.ok
+
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+ExecStart=%h/.dotfiles/bin/first-login.sh
+
+[Install]
+WantedBy=graphical-session.target

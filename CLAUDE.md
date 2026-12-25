@@ -53,14 +53,16 @@ e nome em portugues.
 
 Config nova entra como **etapa do `setup.sh`**, nunca como script solto novo na raiz. O que
 mora em `bin/` e ferramenta chamada pelas etapas (ou pelo Alexandre a mao), nao ponto de
-entrada. Etapa que falha vira aviso e as outras seguem. (O `install.sh` hoje so chama a
-etapa `home` do `setup.sh`; o resto ele repete por conta propria.)
+entrada. Etapa que falha vira aviso e as outras seguem. O `install.sh` so chama a etapa `home`:
+as outras precisam do Plasma de pe, e quem roda todas e a `first-login.service`, uma vez, no
+primeiro login grafico.
 
 ## Kernel
 
-`linux-cachyos` (x86-64-v3) com `linux-cachyos-nvidia-open` e o boot padrao; o `linux-zen` com
-DKMS fica de reserva. Nao instale `linux-cachyos-headers`: o DKMS passaria a compilar um segundo
-modulo da NVIDIA por cima do pronto. Os outros ajustes de desempenho estao na `etapa_sistema`.
+`linux-cachyos` (x86-64-v3) e o boot padrao, `linux-zen` a reserva, e o `nvidia-open-dkms` compila
+o modulo para os dois (dai o `linux-cachyos-headers`). Nao instale `linux-cachyos-nvidia-open`: ele
+conflita com o `nvidia-open-dkms` (`NVIDIA-MODULE`) e, com `--noconfirm`, o pacman aborta e o
+kernel nao entra. Os outros ajustes de desempenho estao na `etapa_sistema`.
 
 ## Cache de pacotes
 

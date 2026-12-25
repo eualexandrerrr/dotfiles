@@ -22,17 +22,22 @@ Three scripts, that is all. All idempotent:
 | `setup.sh` | configures everything — no network | you touched a config |
 | `reload.sh` | reloads the session already running | something drifted just now |
 
+After `install.sh`, reboot: the first graphical login runs the whole `setup.sh` by itself, once
+(`first-login.service`, log in `~/.local/state/dotfiles/first-login.log`), and tells you when to
+reboot again.
+
 `setup.sh` steps: `links home perfil arquivos sistema graficos wallpaper energia atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos`.
 
 ## Kernel
 
-`install.sh` installs `linux-cachyos` built for x86-64-v3, with the NVIDIA driver prebuilt, from
-the [CachyOS](https://github.com/CachyOS/linux-cachyos) repository. It becomes the default boot
+`install.sh` installs `linux-cachyos` built for x86-64-v3 from the
+[CachyOS](https://github.com/CachyOS/linux-cachyos) repository, and Arch's `nvidia-open-dkms`
+builds the GPU module for it and for `linux-zen`. CachyOS becomes the default boot
 entry only if the GPU module is in place; `linux-zen` stays in the menu as a fallback. The
 repository goes last in `pacman.conf`, so everything else still comes from Arch.
 
-If `pacman -Syu` complains about `nvidia-utils`, Arch shipped the driver before CachyOS shipped
-its module. Wait a few hours, do not force it.
+After a kernel or driver update, `dkms status` must list both as `installed`. If one fails to
+build, the other one is still in the boot menu.
 
 ## Package cache
 

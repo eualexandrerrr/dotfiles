@@ -69,11 +69,12 @@ etapa_energia() {
         kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false
         ok "bloqueio automatico de tela desligado"
 
-        if [[ -f $DOTFILES_DIR/state/powermanagementprofilesrc && \
-              ! -f $HOME/.config/powermanagementprofilesrc ]]; then
-            cp "$DOTFILES_DIR/state/powermanagementprofilesrc" "$HOME/.config/" \
-                && ok "perfil de energia do Plasma restaurado"
-        fi
+        local tela=(--file powerdevilrc --group AC --group Display)
+        kwriteconfig6 "${tela[@]}" --key TurnOffDisplayWhenIdle true
+        kwriteconfig6 "${tela[@]}" --key TurnOffDisplayIdleTimeoutSec 300
+        kwriteconfig6 "${tela[@]}" --key DimDisplayWhenIdle false
+        kwriteconfig6 --file powerdevilrc --group AC --group SuspendAndShutdown --key AutoSuspendAction 0
+        ok "monitores apagam em 5 min, sem escurecer antes nem suspender"
     fi
 }
 
@@ -452,7 +453,8 @@ etapa_notificacoes() {
 etapa_ricepanel() {
     log "RicePanel: build, host do Chrome e extensao ponte"
     local repo="$HOME/Apps/desktop/RicePanel/cosmic"
-    if [[ ! -d $repo ]]; then
+    # So a pasta nao basta: o cofre devolve a chave da extensao aqui dentro antes do codigo vir.
+    if [[ ! -f $repo/Cargo.toml ]]; then
         ok "repo do RicePanel ausente, etapa pulada"
         return
     fi
@@ -596,7 +598,7 @@ etapa_servicos() {
         && ok "apply-screens.timer habilitado" \
         || falha "apply-screens.timer nao habilitado"
 
-    if [[ -d "$HOME/Apps/desktop/RicePanel" ]]; then
+    if [[ -f "$HOME/Apps/desktop/RicePanel/cosmic/Cargo.toml" ]]; then
         /usr/bin/systemctl --user enable ricepanel.service >/dev/null 2>&1 \
             && ok "ricepanel.service habilitado" \
             || falha "ricepanel.service nao habilitado"

@@ -35,8 +35,8 @@ CACHE_AUR="$CACHE_BASE/aur"
 
 T0=$SECONDS
 STEP=0
-TOTAL_STEPS=22
-[[ ${SKIP_NVIDIA:-0} == 1 ]] && TOTAL_STEPS=$((TOTAL_STEPS - 1))
+TOTAL_STEPS=25
+[[ ${SKIP_NVIDIA:-0} == 1 ]] && TOTAL_STEPS=$((TOTAL_STEPS - 2))
 WARNS=()
 ETAPAS_FALHA=()
 OFICIAL_PEDIDOS=0; OFICIAL_NOVOS=(); OFICIAL_FALTANDO=()
@@ -430,7 +430,7 @@ instalar_kernel_cachyos() {
     fi
 
     local chave=882DCFE48E2051D48E2562ABF3B607488DB35A47 conf=/etc/pacman.conf
-    if ! grep -q '^\[cachyos-v3\]' "$conf"; then
+    if ! grep -q '^\[cachyos\]' "$conf"; then
         if ! sudo pacman-key --recv-keys "$chave" --keyserver keyserver.ubuntu.com \
             || ! sudo pacman-key --lsign-key "$chave"; then
             warn "nao consegui a chave do CachyOS, fica o linux-zen"
@@ -438,19 +438,27 @@ instalar_kernel_cachyos() {
         fi
         sudo cp "$conf" "$conf.sem-cachyos"
         sudo sed -i 's/^Architecture *=.*/Architecture = x86_64 x86_64_v3/' "$conf"
-        printf '\n[cachyos-v3]\nServer = %s\nServer = %s\n' \
-            https://cdn77.cachyos.org/repo/x86_64_v3/cachyos-v3 \
-            https://mirror.cachyos.org/repo/x86_64_v3/cachyos-v3 | sudo tee -a "$conf" >/dev/null
+        # O [cachyos] vem junto e por ultimo: os headers do kernel as vezes pedem uma
+        # dependencia (pahole) mais nova que a do Arch, e e la que ela esta.
+        local repo
+        for repo in x86_64_v3/cachyos-v3 x86_64/cachyos; do
+            printf '\n[%s]\nServer = %s/%s\nServer = %s/%s\n' "${repo#*/}" \
+                https://cdn77.cachyos.org/repo "$repo" https://mirror.cachyos.org/repo "$repo" \
+                | sudo tee -a "$conf" >/dev/null
+        done
         if ! sudo pacman -Sy --noconfirm; then
             sudo mv "$conf.sem-cachyos" "$conf"
             warn "repositorio do CachyOS nao respondeu, fica o linux-zen"
             return
         fi
-        ok "repositorio cachyos-v3 no fim do pacman.conf (os do Arch continuam na frente)"
+        ok "repositorios do CachyOS no fim do pacman.conf (os do Arch continuam na frente)"
     fi
 
+    # O modulo da NVIDIA sai do nvidia-open-dkms, compilado para os dois kernels. O pacote pronto
+    # linux-cachyos-nvidia-open conflita com ele (NVIDIA-MODULE), e com --noconfirm o pacman
+    # recusa a troca e a instalacao inteira do kernel aborta.
     local pacotes=(linux-cachyos)
-    [[ $SKIP_NVIDIA == 1 ]] || pacotes+=(linux-cachyos-nvidia-open)
+    [[ $SKIP_NVIDIA == 1 ]] || pacotes+=(linux-cachyos-headers)
     if ! sudo pacman -S --noconfirm --needed "${pacotes[@]}"; then
         warn "o kernel CachyOS nao instalou, fica o linux-zen"
         return
@@ -536,8 +544,11 @@ backup_conflict() {
     #   arquivo real ou link pra fora      -> backup com carimbo
     # Sobe pelos diretorios pais tambem: ~/.config/ghostty era symlink de DIRETORIO no
     # esquema antigo, e o stow precisa dele como diretorio de verdade pra por o link dentro.
-    local target="$1" repo
-    repo="$(readlink -f "$DOTFILES_DIR")"
+    #
+    # O pacote icons tem 32 mil arquivos: aqui nada de $(...) no caminho comum, senao sao
+    # centenas de milhares de processos e a etapa passa minutos parecendo travada.
+    local target="$1" origem="$2" repo="$3"
+    [[ $target -ef $origem ]] && return 0
 
     local caminho="$target"
     while [[ $caminho != "$HOME" && $caminho == "$HOME"/* ]]; do
@@ -564,7 +575,7 @@ backup_conflict() {
             mv "$caminho" "$caminho.bak-$stamp"
             warn "$(basename "$caminho") existia, movido para $(basename "$caminho").bak-$stamp"
         fi
-        caminho="$(dirname "$caminho")"
+        caminho="${caminho%/*}"
     done
 }
 
@@ -584,7 +595,8 @@ link_dotfiles() {
     # ele cria os diretorios de verdade e linka so os arquivos, que e o comportamento antigo.
     #
     # -R (restow) desfaz e refaz: arquivo que saiu do repo perde o link, arquivo novo ganha.
-    local pkg nome
+    local pkg nome repo
+    repo="$(readlink -f "$stowdir")"
     for pkg in "$stowdir"/*/; do
         nome="$(basename "$pkg")"
         [[ $nome == .git ]] && continue
@@ -593,7 +605,7 @@ link_dotfiles() {
         # O stow se recusa a sobrescrever, entao isso tem que vir antes.
         while IFS= read -r -d '' src; do
             local rel="${src#"$pkg"}"
-            backup_conflict "$HOME/$rel"
+            backup_conflict "$HOME/$rel" "$src" "$repo"
         done < <(find "$pkg" -type f -print0)
 
         if stow --no-folding --restow --target="$HOME" --dir="$stowdir" "$nome" 2>"$LOGFILE.stow"; then
@@ -640,11 +652,26 @@ clonar_central() {
 
     # Nunca fatal: sem chave SSH a instalacao segue e a etapa claude do setup.sh avisa
     # sozinha. O que nao pode e este repositorio, que e publico, guardar o conteudo dela.
-    if git clone --quiet "$repo" "$destino" 2>/dev/null; then
+    # A pasta ja existe nesta altura: a etapa anterior devolveu as chaves dentro dela, e git
+    # clone recusa pasta com conteudo. Clona ao lado e traz o .git; o checkout-index sem -f
+    # so escreve o que falta, entao nada que ja estava la e trocado.
+    local tmp
+    tmp="$(mktemp -d "$HOME/.claude-clone.XXXXXX")"
+    # Segunda tentativa por HTTPS, com o login do gh que o cofre devolve: serve quando a chave
+    # SSH ainda nao esta cadastrada no GitHub.
+    if GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15" \
+        git clone --quiet --no-checkout "$repo" "$tmp/repo" 2>/dev/null \
+        || GIT_TERMINAL_PROMPT=0 git clone --quiet --no-checkout \
+            "${repo/#git@github.com:/https:\/\/github.com\/}" "$tmp/repo" 2>/dev/null; then
+        mkdir -p "$destino"
+        mv "$tmp/repo/.git" "$destino/.git"
+        git -C "$destino" reset --quiet >/dev/null 2>&1
+        git -C "$destino" checkout-index --all --quiet >/dev/null 2>&1
         ok "$destino clonado"
     else
-        warn "sem acesso a $repo -- depois rode: git clone $repo $destino"
+        warn "sem acesso a $repo -- com a chave no lugar, rode de novo: dot instalar"
     fi
+    rm -rf "$tmp"
 }
 
 configure_login() {
@@ -665,6 +692,9 @@ configure_login() {
 DisplayServer=wayland
 GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell
 
+[Wayland]
+CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1
+
 [Autologin]
 User=$USER
 Session=$sessao
@@ -674,6 +704,22 @@ EOF
     ok "/etc/sddm.conf.d/10-dotfiles.conf (login automatico de $USER em $sessao)"
 }
 
+
+# O setup.sh precisa do Plasma de pe (tema, painel, telas), e daqui, da tty, ele nao esta. A
+# unit roda tudo uma vez no primeiro login grafico e nao volta mais. Link direto em vez de
+# systemctl --user enable: no primeiro boot automatico nao ha gerenciador de usuario.
+agendar_primeiro_login() {
+    log "configuracao do desktop no primeiro login"
+    local dir="$HOME/.config/systemd/user" unit=first-login.service
+    [[ -f $dir/$unit ]] || { warn "$unit ausente; dentro do Plasma rode: dot config"; return 1; }
+    mkdir -p "$dir/graphical-session.target.wants"
+    ln -sfn "../$unit" "$dir/graphical-session.target.wants/$unit"
+    # Os atalhos entram ja: o Plasma cria o arquivo dele ao abrir, e a semente nao passa por cima.
+    [[ -e $HOME/.config/kglobalshortcutsrc ]] \
+        || cp "$DOTFILES_DIR/state/kglobalshortcutsrc" "$HOME/.config/kglobalshortcutsrc" \
+        || warn "atalhos do Plasma nao aplicados"
+    ok "tema, barra, telas e desempenho entram sozinhos no primeiro login"
+}
 
 install_maestro() {
     log "maestro cli"
@@ -794,6 +840,7 @@ main() {
     etapa restaurar_segredos
     etapa clonar_central
     etapa configure_login
+    etapa agendar_primeiro_login
     etapa verificar
     summary
 }

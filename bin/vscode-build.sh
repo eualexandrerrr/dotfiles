@@ -37,7 +37,11 @@ sincronizar() {
         git -C "$REPO" merge -q --ff-only "origin/$RAMO" 2>/dev/null
     else
         mkdir -p "$(dirname "$REPO")"
-        git clone -q -b "$RAMO" git@github.com:eualexandrerrr/vscode.git "$REPO" || { warn "clone do fork falhou"; return 1; }
+        # HTTPS com o login do gh se a chave SSH desta maquina nao estiver no GitHub.
+        GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \
+            git clone -q -b "$RAMO" git@github.com:eualexandrerrr/vscode.git "$REPO" 2>/dev/null \
+            || GIT_TERMINAL_PROMPT=0 git clone -q -b "$RAMO" https://github.com/eualexandrerrr/vscode.git "$REPO" \
+            || { warn "clone do fork falhou"; return 1; }
         git -C "$REPO" remote add upstream https://github.com/microsoft/vscode.git 2>/dev/null
     fi
 }

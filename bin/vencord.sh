@@ -6,7 +6,7 @@
 #
 # O pacote discord do repo-oficial e so um bootstrap: o Electron real so existe depois
 # do primeiro `discord` rodar, e isso abre janela GUI. Pra nao travar o install.sh sem
-# tela, o script chama o updater_bootstrap sozinho (--no-zenity, sem exec do app).
+# tela, o script chama o updater_bootstrap sozinho (--no-gui, sem exec do app).
 #
 # `pnpm inject` sozinho pergunta qual instalacao de Discord usar, e o runInstaller.mjs que
 # ele chama baixa o VencordInstallerCli com o fetch do Node -- que tem connect timeout de
@@ -41,7 +41,7 @@ bootstrap_discord() {
     [[ -x $bootstrap ]] || die "$bootstrap ausente -- pacote discord instalado?"
 
     mkdir -p "$DISCORD_CONFIG"
-    "$bootstrap" --no-zenity "$DISCORD_CONFIG" stable "https://updates.discord.com/" \
+    "$bootstrap" --no-gui "$DISCORD_CONFIG" stable \
         || die "bootstrap do Discord falhou"
     discord_baixado || die "bootstrap rodou mas nenhum app-* apareceu em $DISCORD_CONFIG"
     ok "Discord baixado em $DISCORD_CONFIG"
