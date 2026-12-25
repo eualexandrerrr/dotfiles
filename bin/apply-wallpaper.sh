@@ -4,8 +4,8 @@
 set -uo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
-DEITADA="$DOTFILES_DIR/wallpaper/Andromeda_landscape.jpg"
-EM_PE="$DOTFILES_DIR/wallpaper/Andromeda_portrait.jpg"
+DEITADA="$DOTFILES_DIR/wallpaper/Purple_Mist_landscape.jpg"
+EM_PE="$DOTFILES_DIR/wallpaper/Purple_Mist_portrait.jpg"
 [[ -f $DEITADA && -f $EM_PE ]] || exit 0
 
 # A tela de bloqueio usa a mesma arte. O kscreenlocker le isto a cada bloqueio.

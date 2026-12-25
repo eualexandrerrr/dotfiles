@@ -170,6 +170,6 @@ Icons and cursor come from their own upstream sources:
 - [Fluent cursors](https://github.com/vinceliuice/Fluent-icon-theme/tree/master/cursors)
   (`Fluent-dark-cursors`, prebuilt files at commit `c8a244f`) by
   [vinceliuice](https://github.com/vinceliuice), GPLv3, license in `vendor/fluent-cursors/`.
-- Wallpaper: Andromeda galaxy photo by Taavi Niittee,
+- Alternative wallpaper (`wallpaper/Andromeda_*.jpg`): Andromeda galaxy photo by Taavi Niittee,
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Andromeda_galaxy_2023.jpg), CC0,
   cropped to run across both monitors.
