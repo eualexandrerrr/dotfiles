@@ -401,6 +401,12 @@ options nouveau modeset=0
         ok "mkinitcpio ja tem os modulos"
     fi
 
+    if grep -qE '^HOOKS=.*\bkms\b' /etc/mkinitcpio.conf; then
+        sudo sed -i -E '/^HOOKS=/s/ kms\b//' /etc/mkinitcpio.conf
+        mudou=1
+        ok "mkinitcpio sem o hook kms"
+    fi
+
     add_kernel_params
 
     # mkinitcpio -P leva ~25s e e a etapa mais cara do script. So vale rodar quando algo
@@ -505,7 +511,8 @@ enable_services() {
                 warn "mariadb-install-db falhou, seguindo"
             fi
         fi
-        sudo systemctl enable mariadb.service >/dev/null 2>&1 && ok "mariadb.service" || warn "mariadb.service nao habilitado"
+        sudo systemctl disable mariadb.service >/dev/null 2>&1
+        sudo systemctl enable mariadb.socket >/dev/null 2>&1 && ok "mariadb.socket" || warn "mariadb.socket nao habilitado"
     else
         warn "mariadb nao instalado, pulando a inicializacao do banco"
     fi

@@ -276,6 +276,11 @@ etapa_console() {
     fi
 
     console_cmdline
+
+    if sudo test -f /boot/loader/loader.conf; then
+        sudo sed -i -E 's/^timeout .*/timeout 1/' /boot/loader/loader.conf \
+            && ok "menu do boot espera 1 s" || falha "nao ajustei a espera do menu do boot"
+    fi
 }
 
 etapa_arquivos() {
@@ -306,6 +311,11 @@ etapa_arquivos() {
         kwriteconfig6 --file baloofilerc --group General --key "only basic indexing" true \
             && ok "busca de arquivos so pelo nome, sem ler o conteudo" \
             || falha "nao configurei a busca de arquivos"
+        local pasta
+        for pasta in Android Apps MichiganRoleplay Perfil rascunhos win; do
+            [[ -d "$HOME/$pasta" ]] && balooctl6 config add excludeFolders "$HOME/$pasta" >/dev/null 2>&1
+        done
+        ok "busca de arquivos fora das pastas de codigo"
     fi
 
     if command -v kwriteconfig6 >/dev/null 2>&1; then
