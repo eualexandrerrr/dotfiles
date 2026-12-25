@@ -19,7 +19,7 @@
 set -uo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
-REPO="${VSCODE_FORK_DIR:-$HOME/Apps/desktop/vscode}"
+REPO="${VSCODE_FORK_DIR:-$HOME/.cache/dotfiles/vscode}"
 RAMO="main"
 ESPELHO="upstream"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"

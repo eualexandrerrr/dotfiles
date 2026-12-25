@@ -685,19 +685,6 @@ install_maestro() {
     fi
 }
 
-install_vencord() {
-    log "vencord (fork eualexandrerrr/Vencord) injetado no Discord"
-    local sh="$DOTFILES_DIR/bin/vencord.sh"
-    [[ -f $sh ]] || { warn "bin/vencord.sh ausente, pulando"; return 1; }
-    if bash "$sh"; then
-        ok "vencord injetado"
-    else
-        warn "vencord nao injetou; depois rode: bash ~/.dotfiles/bin/vencord.sh"
-        return 1
-    fi
-}
-
-
 summary() {
     local cor=$GRN titulo="instalacao concluida sem pendencias"
     if (( ${#OFICIAL_FALTANDO[@]} + ${#AUR_FALHA[@]} + ${#SERV_FALHA[@]} + ${#ETAPAS_FALHA[@]} )); then cor=$YEL; titulo="instalacao concluida COM pendencias"; fi
@@ -782,7 +769,6 @@ main() {
     etapa install_node_tools
     etapa install_android_sdk
     etapa install_maestro
-    etapa install_vencord
     etapa configure_nvidia
     etapa configure_resiliencia_boot
     etapa instalar_kernel_cachyos
