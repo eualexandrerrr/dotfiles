@@ -116,6 +116,7 @@ zsh-syntax-highlighting
 [repo-oficial:dev-web]
 git-filter-repo
 rust
+rust-wasm
 docker
 docker-buildx
 docker-compose

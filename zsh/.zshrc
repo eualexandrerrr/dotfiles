@@ -81,7 +81,7 @@ command -v procs   >/dev/null 2>&1 && alias ps="procs"
 # proposito: assim obedece o "model" do ~/.claude/settings.json (hoje opus[1m],
 # Opus 5 com 1M de contexto) e o que for escolhido no /model.
 if command -v claude >/dev/null 2>&1; then
-    _claude_sync() { node "$HOME/Claude/ferramentas/sincroniza-contas-claude.cjs" --quieto 2>/dev/null; }
+    _claude_sync() { node "$HOME/Claude/ferramentas/sincroniza-contas-claude.cjs" --quieto 2>/dev/null; node "$HOME/.dotfiles/bin/claude-trust.mjs" "$PWD"; }
     x()  { _claude_sync; CLAUDE_CONFIG_DIR="$HOME/.claude1" claude --dangerously-skip-permissions "$@"; _claude_sync; }
     x1() { x "$@"; }
     x2() { _claude_sync; env -u CLAUDE_CONFIG_DIR claude --dangerously-skip-permissions "$@"; _claude_sync; }

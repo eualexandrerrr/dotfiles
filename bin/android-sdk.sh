@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Android SDK e os AVDs de desenvolvimento, do zero, sem Android Studio e sem root.
+# Android SDK e o AVD de desenvolvimento, do zero, sem Android Studio e sem root.
 #
-#   ~/.dotfiles/bin/android-sdk.sh           instala o que falta e cria os AVDs
-#   ~/.dotfiles/bin/android-sdk.sh avds      so recria os AVDs (nao baixa nada)
+#   ~/.dotfiles/bin/android-sdk.sh           instala o que falta e cria o AVD se faltar
+#   ~/.dotfiles/bin/android-sdk.sh avds      so cria o AVD que falta (nao baixa nada)
 #   ~/.dotfiles/bin/android-sdk.sh estado    diz o que existe e o que falta
 #
-# O SDK fica em ~/Android/Sdk e os AVDs em ~/.android/avd. Nao mexe em nada de sistema:
+# O SDK fica em ~/Android/Sdk e o AVD em ~/.android/avd. Nao mexe em nada de sistema:
 # jdk17-openjdk, android-tools e android-udev vem do packages.txt.
 #
 # Duas armadilhas do cmdline-tools 16 que este script contorna:
@@ -30,17 +30,16 @@ DEVICE="pixel_5"
 # nome            porta   o que e
 AVDS=(
     "Main_Debug   5554    principal, todo app usa este"
-    "Main_Debug_2 5556    reserva, para rodar dois ao mesmo tempo"
 )
 
 # config.ini: emulador no padrao vem com 2 GB e 4 nucleos, e um dev build
 # React Native / Expo (Hermes + Metro + Firebase + mapas) nao cabe nisso.
 declare -A HARDWARE=(
-    [hw.ramSize]=12288
-    [hw.cpu.ncore]=8
+    [hw.ramSize]=8192
+    [hw.cpu.ncore]=6
     [vm.heapSize]=1024M
     [hw.gpu.enabled]=yes
-    [hw.gpu.mode]=auto
+    [hw.gpu.mode]=host
     [hw.keyboard]=yes
     [showDeviceFrame]=no
     [disk.dataPartition.size]=8G
@@ -138,13 +137,15 @@ ajustar_hardware() {
     local nome="$1" arq="$AVD_HOME/$nome.avd/config.ini"
     [[ -f "$arq" ]] || { warn "$nome: config.ini nao apareceu"; return 1; }
     python3 - "$arq" "$nome" <<'PY'
-import re, sys
+import os, re, sys
 arq, nome = sys.argv[1], sys.argv[2]
 ajustes = {
-    'hw.ramSize': '12288', 'hw.cpu.ncore': '8', 'vm.heapSize': '1024M',
-    'hw.gpu.enabled': 'yes', 'hw.gpu.mode': 'auto', 'hw.keyboard': 'yes',
-    'showDeviceFrame': 'no', 'disk.dataPartition.size': '8G',
+    'hw.ramSize': '8192', 'hw.cpu.ncore': '6', 'vm.heapSize': '1024M',
+    'hw.gpu.enabled': 'yes', 'hw.gpu.mode': 'host', 'hw.keyboard': 'yes',
+    'showDeviceFrame': 'no',
 }
+if not os.path.exists(os.path.join(os.path.dirname(arq), 'userdata-qemu.img')):
+    ajustes['disk.dataPartition.size'] = '8G'
 fora, vistas = [], set()
 for linha in open(arq).read().splitlines():
     m = re.match(r'^\s*([^=\s]+)\s*=\s*(.*)$', linha)

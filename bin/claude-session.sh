@@ -56,6 +56,7 @@ case "${1:-}" in
             curl -s -o /dev/null -m 2 https://api.anthropic.com && break
             sleep 1
         done
+        node "$HOME/.dotfiles/bin/claude-trust.mjs" "$cwd"
         claude --dangerously-skip-permissions --resume "$id"
         exec "${SHELL:-/bin/zsh}" -l
         ;;
