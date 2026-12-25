@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Chrome Sessions
+Name[pt_BR]=Chrome das sessões
+Exec=/usr/bin/google-chrome-stable --class=chrome-sessions %U
+Icon=google-chrome
+StartupWMClass=chrome-sessions
+NoDisplay=true

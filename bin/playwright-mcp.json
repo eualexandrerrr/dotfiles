@@ -1,0 +1,7 @@
+{
+  "browser": {
+    "launchOptions": {
+      "args": ["--class=chrome-sessions"]
+    }
+  }
+}

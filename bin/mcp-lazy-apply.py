@@ -14,6 +14,10 @@ PYTHON = "/usr/bin/python3"
 CONFIGS = (f"{HOME}/.claude.json", f"{HOME}/.claude1/.claude.json")
 STATEFUL = {"playwright", "chrome-devtools", "maestro", "whatsapp"}
 PER_DIR = {"firebase"}
+EXTRA_ARGS = {
+    "playwright": [f"--config={HOME}/.dotfiles/bin/playwright-mcp.json"],
+    "chrome-devtools": ["--chromeArg=--class=chrome-sessions"],
+}
 
 
 def wrap(name, server):
@@ -44,6 +48,13 @@ def main():
                 continue
             if (PROXY in server.get("args", [])) == undo:
                 config["mcpServers"][name] = unwrap(server) if undo else wrap(name, server)
+                changed.append(name)
+            if undo:
+                continue
+            args = config["mcpServers"][name]["args"]
+            missing = [arg for arg in EXTRA_ARGS.get(name, []) if arg not in args]
+            if missing:
+                args.extend(missing)
                 changed.append(name)
         if not changed:
             continue

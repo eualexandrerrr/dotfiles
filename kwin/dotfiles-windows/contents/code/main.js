@@ -2,6 +2,8 @@ const MAIN_MODEL = readConfig("MainModel", "XG27ACS").toString();
 const PINNED = ["ricepanel"];
 const UNTOUCHED = ["ricepanel", "plasmashell", "spectacle", "org.kde.spectacle"];
 
+const QUIET = "chrome-sessions";
+
 let minimized = [];
 
 function matches(window, names) {
@@ -20,6 +22,18 @@ function openOnMain(window) {
     if (screen && window.output !== screen) {
         workspace.sendClientToScreen(window, screen);
     }
+}
+
+function calm(window) {
+    if (window.desktopFileName === QUIET && window.demandsAttention) {
+        window.demandsAttention = false;
+    }
+}
+
+function keepCalm(window) {
+    window.demandsAttentionChanged.connect(() => calm(window));
+    window.desktopFileNameChanged.connect(() => calm(window));
+    calm(window);
 }
 
 function onCurrentDesktop(window) {
@@ -57,6 +71,8 @@ function toggleMinimizeAll() {
     }
 }
 
+workspace.windowList().forEach(keepCalm);
+workspace.windowAdded.connect(keepCalm);
 workspace.windowAdded.connect(openOnMain);
 registerShortcut("dotfiles-minimize-all", "Minimizar tudo menos o RicePanel", "Meta+D", toggleMinimizeAll);
 registerShortcut("dotfiles-minimize-all-alt", "Minimizar tudo menos o RicePanel (Alt+D)", "Alt+D", toggleMinimizeAll);
