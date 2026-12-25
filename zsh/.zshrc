@@ -82,9 +82,9 @@ command -v procs   >/dev/null 2>&1 && alias ps="procs"
 # Opus 5 com 1M de contexto) e o que for escolhido no /model.
 if command -v claude >/dev/null 2>&1; then
     _claude_sync() { node "$HOME/Claude/ferramentas/sincroniza-contas-claude.cjs" --quieto 2>/dev/null; node "$HOME/.dotfiles/bin/claude-trust.mjs" "$PWD"; }
-    x()  { _claude_sync; CLAUDE_CONFIG_DIR="$HOME/.claude1" claude --dangerously-skip-permissions "$@"; _claude_sync; }
+    x()  { _claude_sync; CLAUDE_CONFIG_DIR="$HOME/.claude1" claude --dangerously-skip-permissions --effort medium "$@"; _claude_sync; }
     x1() { x "$@"; }
-    x2() { _claude_sync; env -u CLAUDE_CONFIG_DIR claude --dangerously-skip-permissions "$@"; _claude_sync; }
+    x2() { _claude_sync; env -u CLAUDE_CONFIG_DIR claude --dangerously-skip-permissions --effort medium "$@"; _claude_sync; }
 fi
 command -v zoxide  >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 command -v mise    >/dev/null 2>&1 && eval "$(mise activate zsh)"

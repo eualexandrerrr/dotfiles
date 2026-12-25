@@ -92,7 +92,7 @@ case "${1:-}" in
             prompt=("$(<"$STATE/prompt")")
             rm -f "$STATE/prompt"
         fi
-        "$HOME/.local/bin/claude" --dangerously-skip-permissions --resume "$id" "${prompt[@]}"
+        "$HOME/.local/bin/claude" --dangerously-skip-permissions --effort medium --resume "$id" "${prompt[@]}"
         exec "${SHELL:-/bin/zsh}" -l
         ;;
     *) usage ;;
