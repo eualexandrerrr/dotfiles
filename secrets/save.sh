@@ -9,7 +9,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
-PRIVADO="${PRIVADO:-$HOME/.secret-keys}"
+PRIVADO="${PRIVADO:-$HOME/Claude/secret-keys}"
 LISTA="$DOTFILES_DIR/secrets/list.txt"
 source "$DOTFILES_DIR/secrets/common.sh"
 

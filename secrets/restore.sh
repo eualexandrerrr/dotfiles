@@ -6,7 +6,7 @@
 set -uo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
-PRIVADO="${PRIVADO:-$HOME/.secret-keys}"
+PRIVADO="${PRIVADO:-$HOME/Claude/secret-keys}"
 REPO_PRIVADO="${REPO_PRIVADO:-git@github.com:eualexandrerrr/secret-keys.git}"
 source "$DOTFILES_DIR/secrets/common.sh"
 

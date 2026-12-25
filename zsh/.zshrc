@@ -80,7 +80,12 @@ command -v procs   >/dev/null 2>&1 && alias ps="procs"
 # x: Claude Code sem parar pra pedir permissao a cada ferramenta. Sem --model de
 # proposito: assim obedece o "model" do ~/.claude/settings.json (hoje opus[1m],
 # Opus 5 com 1M de contexto) e o que for escolhido no /model.
-command -v claude  >/dev/null 2>&1 && alias x="claude --dangerously-skip-permissions"
+if command -v claude >/dev/null 2>&1; then
+    _claude_sync() { node "$HOME/Claude/ferramentas/sincroniza-contas-claude.cjs" --quieto 2>/dev/null; }
+    x()  { _claude_sync; CLAUDE_CONFIG_DIR="$HOME/.claude1" claude --dangerously-skip-permissions "$@"; _claude_sync; }
+    x1() { x "$@"; }
+    x2() { _claude_sync; env -u CLAUDE_CONFIG_DIR claude --dangerously-skip-permissions "$@"; _claude_sync; }
+fi
 command -v zoxide  >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 command -v mise    >/dev/null 2>&1 && eval "$(mise activate zsh)"
 # Depois do fzf de proposito: o atuin fica com o Ctrl+R, o fzf com o Ctrl+T.

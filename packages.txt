@@ -171,6 +171,7 @@ fio
 glmark2
 libva-utils
 libatomic
+gitleaks
 lib32-mangohud
 mangohud
 mesa-utils

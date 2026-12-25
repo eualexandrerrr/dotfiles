@@ -597,7 +597,7 @@ clonar_central() {
 
 clone_vault() {
     log "cofre de notas (repo privado)"
-    local target="$HOME/Obisidian"
+    local target="$HOME/Claude/Obsidian"
     local repo="${VAULT_REPO:-git@github.com:eualexandrerrr/Obisidian.git}"
 
     if [[ -d $target/.git ]]; then
