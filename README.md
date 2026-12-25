@@ -156,20 +156,17 @@ anything.
 
 The `plasma/` package vendors the dark variant of the [Win11OS KDE theme](https://github.com/yeyushengfan258/Win11OS-kde)
 by [yeyushengfan258](https://github.com/yeyushengfan258), licensed GPLv3 (kept in
-`vendor/win11os/`). Only the Aurorae window decoration, color scheme, Kvantum style
-and Plasma desktop/look-and-feel splash for the dark variant are included; the icon theme
-and cursor theme it references are separate KDE Store downloads and are not part of this
-repo, so `bin/apply-theme-win11os-dark.sh` never touches those two settings. The vendored
-Kvantum config has one deliberate change from upstream: `translucent_windows`, `blurring`
-and `popup_blurring` are set to `false` (opaque windows/menus instead of the theme's default
-glass effect).
+`vendor/win11os/`): Aurorae window decoration, color scheme, Kvantum style and the Plasma
+desktop/splash. Changed here: the panel, title bar, separators and task indicators were
+recolored to match Windows 11 dark, and the Kvantum glass effect is off. Windows use the
+Breeze widget style with the `Windows11Dark` color scheme, written for this repo.
 
-The icon theme and cursor theme the Win11OS package leaves out are filled in from their own
-upstream sources:
+Icons and cursor come from their own upstream sources:
 
-- [Tela-icon-theme](https://github.com/vinceliuice/Tela-icon-theme) (`Tela-dracula-dark`,
-  plus the `Tela-dracula` base it inherits from) by
-  [vinceliuice](https://github.com/vinceliuice), GPLv3, credits in `vendor/tela-icons/`.
+- [Win11-icon-theme](https://github.com/yeyushengfan258/Win11-icon-theme) by
+  [yeyushengfan258](https://github.com/yeyushengfan258), GPLv3, credits in
+  `vendor/win11-icons/`. Not stored here: `bin/win11-icons.sh` downloads a pinned commit and
+  drops the small outline icons so the colored ones are used at every size.
 - [Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor) (`Bibata-Modern-Ice`, prebuilt
   release asset) by [ful1e5](https://github.com/ful1e5), GPLv3, credits in
   `vendor/bibata-cursor/`.

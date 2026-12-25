@@ -55,6 +55,10 @@ etapa_perfil() {
     local origem="$DOTFILES_DIR/profile/avatar.png"
     [[ -f $origem ]] || { falha "profile/avatar.png ausente"; return; }
     install -m 644 "$origem" "$HOME/.face"
+    # O bloqueio e o menu leem do AccountsService, que recusa imagem acima de 1 MB.
+    busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
+        org.freedesktop.Accounts.User SetIconFile s "$HOME/.face" >/dev/null 2>&1 \
+        || falha "avatar nao registrado no sistema"
     ok "~/.face (sddm e tela de bloqueio do Plasma)"
 }
 
@@ -304,6 +308,13 @@ etapa_arquivos() {
         kwriteconfig6 --file dolphinrc --group General --key AlwaysShowTabBar true
         kwriteconfig6 --file dolphinrc --group General --key GlobalViewProps true
         kwriteconfig6 --file dolphinrc --group General --key ShowFullPath true
+        kwriteconfig6 --file dolphinrc --group General --key ShowStatusBar FullWidth
+        kwriteconfig6 --file dolphinrc --group DetailsMode --key IconSize 16
+        kwriteconfig6 --file dolphinrc --group DetailsMode --key PreviewSize 16
+        kwriteconfig6 --file dolphinrc --group IconsMode --key IconSize 96
+        kwriteconfig6 --file dolphinrc --group IconsMode --key PreviewSize 96
+        kwriteconfig6 --file dolphinrc --group PlacesPanel --key IconSize 16
+        kwriteconfig6 --file dolphinrc --group ContentDisplay --key UseShortRelativeDates false
         ok "Dolphin com abas sempre visiveis e caminho completo clicavel"
 
         local vista="${XDG_DATA_HOME:-$HOME/.local/share}/dolphin/view_properties/global"
@@ -561,10 +572,11 @@ etapa_painel() {
 }
 
 etapa_tema() {
-    log "tema Win11OS-dark"
+    log "tema no tom do Windows 11"
+    bash "$DOTFILES_DIR/bin/win11-icons.sh" || falha "icones do Windows 11 nao baixados"
     "$DOTFILES_DIR/bin/apply-theme-win11os-dark.sh" \
-        && ok "cores, decoracao, Kvantum, icones, cursor, GTK, splash e painel opaco" \
-        || falha "nao consegui aplicar o tema Win11OS-dark"
+        && ok "cores, decoracao, icones, cursor, GTK, splash e painel opaco" \
+        || falha "nao consegui aplicar o tema"
 }
 
 etapa_servicos() {

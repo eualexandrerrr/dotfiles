@@ -23,17 +23,21 @@ barra.height = 48;
 barra.lengthMode = "fill";
 barra.hiding = "none";
 barra.floating = false;
-barra.opacity = "opaque";
+barra.opacity = "translucent";
 barra.addWidget("org.kde.plasma.panelspacer");
-barra.addWidget("org.kde.plasma.kickoff");
+var menu = barra.addWidget("org.kde.plasma.kickoff");
+menu.currentConfigGroup = ["General"];
+menu.writeConfig("showActionButtonCaptions", false);
 var tarefas = barra.addWidget("org.kde.plasma.icontasks");
 tarefas.currentConfigGroup = ["General"];
 tarefas.writeConfig("launchers", [
     "applications:org.kde.dolphin.desktop",
     "applications:google-chrome.desktop",
     "applications:discord.desktop",
+    "applications:com.mitchellh.ghostty.desktop",
     "applications:code-oss.desktop"
 ]);
+tarefas.writeConfig("iconSpacing", 0);
 tarefas.writeConfig("fill", false);
 tarefas.writeConfig("indicateAudioStreams", false);
 barra.addWidget("org.kde.plasma.panelspacer");
@@ -50,5 +54,20 @@ JS
 )
 
 [[ "$(plasma "$js")" == *"barra montada"* ]] || { printf 'apply-panel: o Plasma nao montou a barra\n' >&2; exit 1; }
+# Favoritos do menu: o Plasma guarda no kactivitymanagerd, nao na configuracao do widget.
+favoritos() {
+    local agente=org.kde.plasma.favorites.applications app
+    local lig=(qdbus6 org.kde.ActivityManager /ActivityManager/Resources/Linking)
+    for app in preferred://browser org.kde.kontact.desktop applications:org.kde.kontact.desktop; do
+        "${lig[@]}" org.kde.ActivityManager.ResourcesLinking.UnlinkResourceFromActivity "$agente" "$app" :global
+    done
+    for app in google-chrome org.kde.dolphin discord code-oss com.mitchellh.ghostty obsidian \
+        org.kde.spectacle org.kde.gwenview mpv org.kde.plasma-systemmonitor org.kde.discover systemsettings; do
+        "${lig[@]}" org.kde.ActivityManager.ResourcesLinking.LinkResourceToActivity \
+            "$agente" "applications:$app.desktop" :global
+    done
+}
+favoritos >/dev/null 2>&1 || true
+
 mkdir -p "$ESTADO"
 : > "$FEITO"

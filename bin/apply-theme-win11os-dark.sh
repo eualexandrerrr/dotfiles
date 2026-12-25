@@ -1,46 +1,36 @@
 #!/usr/bin/env bash
-# Aplica o tema Win11OS-dark (creditos em vendor/win11os/) depois que o stow ja
-# colocou os arquivos em ~/.local/share e ~/.config/Kvantum. So gravar o arquivo nao muda
-# nada na tela -- cada peca do tema tem a propria chave de config.
-#
-# Fora do pacote original de proposito: tema de icones (Win11) e cursor (Win10OS-cursors)
-# nao vem nesse repositorio (o pacote so referencia via KNS, download avulso do KDE Store).
-# Gravar essas duas chaves sem os arquivos instalados quebra em silencio -- ai fica so
-# Breeze mesmo pros dois.
-#
-# Cor de destaque do esquema original e azul (padrao do Windows 11); o Alexandre quer o
-# visual escuro sem azul, entao a cor de destaque e sobrescrita pra cinza depois de aplicar
-# o esquema de cores inteiro.
-#
-# Transparencia de janela e menu do Kvantum (translucent_windows, blurring, popup_blurring)
-# foi desligada direto no .kvconfig vendorizado -- o pedido foi "tudo opaco", painel e
-# janela.
+# Visual do Windows 11 escuro no Plasma. Decoracao, painel e splash vem do Win11OS (creditos em
+# vendor/win11os/); as cores das janelas sao do Windows11Dark, medido nos prints do Windows do
+# dono; os icones, do bin/win11-icons.sh. So gravar o arquivo nao muda nada na tela: cada peca
+# tem a propria chave de config. Selecao e cinza, sem azul; janela e barra opacas, e vidro so
+# no menu iniciar e nas janelinhas da barra.
 set -uo pipefail
 
 command -v kwriteconfig6 >/dev/null 2>&1 || exit 0
 
-kwriteconfig6 --file kdeglobals --group General --key ColorScheme Win11OSDark
-kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum
+kwriteconfig6 --file kdeglobals --group General --key ColorScheme Windows11Dark
+# Breeze, e nao Kvantum: ele segue o esquema de cores a risca, e o Win11OS do Kvantum traz uma
+# paleta azulada propria. Windows11Dark foi medido nos prints do Windows do dono.
+kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
 
 kwriteconfig6 --file kdeglobals --group General --key AccentColorFromWallpaper false
-kwriteconfig6 --file kdeglobals --group General --key AccentColor "128,128,128"
+# Sem cor de destaque avulsa: ela passaria por cima da selecao cinza do esquema.
+kwriteconfig6 --file kdeglobals --group General --key AccentColor --delete
+plasma-apply-colorscheme Windows11Dark >/dev/null 2>&1
 
-kwriteconfig6 --file "$HOME/.config/Kvantum/kvantum.kvconfig" --group General --key theme Win11OS-dark
-
-# Icones e cursor de terceiros (creditos em vendor/tela-icons e
-# vendor/bibata-cursor). Sao os unicos restos da camada Catppuccin que ficaram: o
-# Kvantum Layan e o esquema de cores dela saiam em 11/09/2026 -- fundo cinza claro e
-# destaque rosa, os dois recusados. Aqui o tema inteiro e o Win11OS-dark.
-kwriteconfig6 --file kdeglobals --group Icons --key Theme Tela-dracula-dark
+# Icones do Windows 11 (bin/win11-icons.sh) e cursor Bibata (credito em vendor/bibata-cursor).
+kwriteconfig6 --file kdeglobals --group Icons --key Theme Win11-dark
 kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Bibata-Modern-Ice
 
 GTK3="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini"
 kwriteconfig6 --file "$GTK3" --group Settings --key gtk-theme-name Breeze-Dark
-kwriteconfig6 --file "$GTK3" --group Settings --key gtk-icon-theme-name Tela-dracula-dark
+kwriteconfig6 --file "$GTK3" --group Settings --key gtk-icon-theme-name Win11-dark
 kwriteconfig6 --file "$GTK3" --group Settings --key gtk-cursor-theme-name Bibata-Modern-Ice
 
-# Nada de alpha: blur e contraste de fundo desligados.
-kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
+# O vidro do menu iniciar e o desfoque do KWin por tras de um fundo translucido do tema.
+kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
+kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 11
+kwriteconfig6 --file kwinrc --group Effect-blur --key NoiseStrength 2
 kwriteconfig6 --file kwinrc --group Plugins --key contrastEnabled false
 
 # O nome depois de __aurorae__svg__ e o da pasta em aurorae/themes/, Win11OS-dark.
@@ -60,18 +50,20 @@ kwriteconfig6 --file kwinrc --group Windows --key BorderlessMaximizedWindows tru
 kwriteconfig6 --file plasmarc --group Theme --key name Win11OS-dark
 kwriteconfig6 --file ksplashrc --group KSplash --key Theme "com.github.yeyushengfan258.Win11OS-dark"
 
-# Painel translucido por padrao (panelOpacity=2, Translucent); 1 = Opaque. O numero do
+# panelOpacity=2 (Translucent) mesmo com a barra opaca, que e opaca pelo desenho do tema: com
+# 1 o Plasma tira o desfoque de tudo que abre a partir dela, menu iniciar junto. O numero do
 # painel muda a cada instalacao limpa, entao acha todo "[PlasmaViews][Panel N]" que existir.
 paineis="$(awk -F'[][]' '/^\[PlasmaViews\]\[Panel [0-9]+\]$/ { print $4 }' \
     "${XDG_CONFIG_HOME:-$HOME/.config}/plasmashellrc" 2>/dev/null | sort -u)"
 for painel in $paineis; do
     kwriteconfig6 --file plasmashellrc --group PlasmaViews --group "Panel $painel" \
-        --group Defaults --key panelOpacity 1
+        --group Defaults --key panelOpacity 2
 done
 
 # KWin recarrega decoracao e temas com um sinal, sem derrubar o compositor.
 if command -v qdbus6 >/dev/null 2>&1; then
     qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1
+    qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect blur >/dev/null 2>&1
 fi
 
 # ColorScheme, widgetStyle, o tema do plasmarc e a opacidade do painel so pegam depois

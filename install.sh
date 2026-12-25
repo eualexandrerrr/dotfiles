@@ -545,7 +545,7 @@ backup_conflict() {
     # Sobe pelos diretorios pais tambem: ~/.config/ghostty era symlink de DIRETORIO no
     # esquema antigo, e o stow precisa dele como diretorio de verdade pra por o link dentro.
     #
-    # O pacote icons tem 32 mil arquivos: aqui nada de $(...) no caminho comum, senao sao
+    # Roda uma vez por arquivo de cada pacote: aqui nada de $(...) no caminho comum, senao sao
     # centenas de milhares de processos e a etapa passa minutos parecendo travada.
     local target="$1" origem="$2" repo="$3"
     [[ $target -ef $origem ]] && return 0

@@ -104,7 +104,7 @@
        color="#31363b"
        fill-opacity="0.15"
        id="path9"
-       style="fill:#ffffff;fill-opacity:1" />
+       style="fill:#ffffff;fill-opacity:0.12" />
   </g>
   <g
      id="horizontal-line"
@@ -130,6 +130,6 @@
        color="#31363b"
        fill-opacity="0.15"
        id="path16"
-       style="fill:#ffffff;fill-opacity:1" />
+       style="fill:#ffffff;fill-opacity:0.12" />
   </g>
 </svg>
