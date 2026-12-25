@@ -1,0 +1,13 @@
+[Unit]
+Description=Keep the NVIDIA GPU out of its slowest clocks so the desktop never drops frames
+ConditionPathExists=/usr/bin/nvidia-smi
+After=nvidia-persistenced.service nvidia-resume.service systemd-suspend.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nvidia-smi -pm 1
+ExecStart=/usr/bin/nvidia-smi -lgc 1200,2100
+ExecStart=/usr/bin/nvidia-smi -lmc 5001,9751
+
+[Install]
+WantedBy=multi-user.target systemd-suspend.service

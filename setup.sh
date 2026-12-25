@@ -372,6 +372,13 @@ etapa_sistema() {
     sudo sysctl --system >/dev/null 2>&1
     sudo systemd-tmpfiles --create /etc/tmpfiles.d/99-desempenho.conf >/dev/null 2>&1
 
+    if grep -qsx 0x10de /sys/bus/pci/devices/*/vendor; then
+        sudo systemctl daemon-reload
+        sudo systemctl enable --now gpu-clocks.service >/dev/null 2>&1 \
+            && ok "placa de video com clock minimo (tela sem engasgo)" \
+            || falha "gpu-clocks.service nao ligou"
+    fi
+
     # Sem isso o Xwayland nasce com teclado us e o ABNT2 some dentro de app X11 (Wine).
     if command -v localectl >/dev/null 2>&1; then
         sudo localectl set-x11-keymap br >/dev/null 2>&1 \
