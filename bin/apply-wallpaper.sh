@@ -7,6 +7,14 @@ DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 DEITADA="$DOTFILES_DIR/wallpaper/Jason_and_Lucia_Robbery_landscape.jpg"
 EM_PE="$DOTFILES_DIR/wallpaper/Real_Dimez_portrait.jpg"
 [[ -f $DEITADA && -f $EM_PE ]] || exit 0
+
+# A tela de bloqueio usa a mesma arte. O kscreenlocker le isto a cada bloqueio.
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image \
+        --group General --key Image "file://$DEITADA"
+fi
+
 command -v qdbus6 >/dev/null 2>&1 || exit 0
 
 # O plasma-apply-wallpaperimage poe a mesma imagem em tudo. Pra separar por monitor e
