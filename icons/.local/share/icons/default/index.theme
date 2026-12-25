@@ -1,4 +1,4 @@
 [Icon Theme]
 Name=Default
-Comment=Cursor padrao, aponta pro capitaine-cursors-light
-Inherits=capitaine-cursors-light
+Comment=Cursor padrao, aponta pro Fluent-dark-cursors
+Inherits=Fluent-dark-cursors

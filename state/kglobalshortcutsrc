@@ -25,7 +25,7 @@ push_to_talk=none,none,Pressione para falar
 
 [ksmserver]
 Halt Without Confirmation=none,none,Desligar sem confirmação
-Lock Session=Screensaver\tMeta+L,Screensaver\tMeta+L,Bloquear sessão
+Lock Session=none,Screensaver\tMeta+L,Bloquear sessão
 Log Out=Ctrl+Alt+Del,Ctrl+Alt+Del,Mostrar tela para encerrar sessão
 Log Out Without Confirmation=none,none,Encerrar sessão sem confirmação
 LogOut=none,none,Encerrar sessão

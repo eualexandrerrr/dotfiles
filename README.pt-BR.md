@@ -26,7 +26,7 @@ Depois do `install.sh`, reinicie: o primeiro login gráfico roda o `setup.sh` in
 vez (`first-login.service`, registro em `~/.local/state/dotfiles/first-login.log`), e avisa quando
 dá para reiniciar de novo.
 
-Etapas do `setup.sh`: `links home perfil arquivos sistema graficos wallpaper energia atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos`.
+Etapas do `setup.sh`: `links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos`.
 
 ## Kernel
 
@@ -164,6 +164,6 @@ janelas usam o estilo Breeze com o esquema `Windows11Dark`, escrito para este re
   [yeyushengfan258](https://github.com/yeyushengfan258), GPLv3, créditos em
   `vendor/win11-icons/`. Não ficam guardados aqui: o `bin/win11-icons.sh` baixa um commit fixo
   e tira os ícones pequenos só de contorno, para valer o colorido em todo tamanho.
-- [Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor) (`Bibata-Modern-Ice`, pacote
-  pré-compilado da release) de [ful1e5](https://github.com/ful1e5), GPLv3, créditos em
-  `vendor/bibata-cursor/`.
+- [Fluent cursors](https://github.com/vinceliuice/Fluent-icon-theme/tree/master/cursors)
+  (`Fluent-dark-cursors`, arquivos prontos do commit `c8a244f`) de
+  [vinceliuice](https://github.com/vinceliuice), GPLv3, licença em `vendor/fluent-cursors/`.

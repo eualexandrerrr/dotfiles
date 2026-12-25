@@ -26,7 +26,7 @@ After `install.sh`, reboot: the first graphical login runs the whole `setup.sh` 
 (`first-login.service`, log in `~/.local/state/dotfiles/first-login.log`), and tells you when to
 reboot again.
 
-`setup.sh` steps: `links home perfil arquivos sistema graficos wallpaper energia atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos`.
+`setup.sh` steps: `links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos`.
 
 ## Kernel
 
@@ -167,6 +167,6 @@ Icons and cursor come from their own upstream sources:
   [yeyushengfan258](https://github.com/yeyushengfan258), GPLv3, credits in
   `vendor/win11-icons/`. Not stored here: `bin/win11-icons.sh` downloads a pinned commit and
   drops the small outline icons so the colored ones are used at every size.
-- [Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor) (`Bibata-Modern-Ice`, prebuilt
-  release asset) by [ful1e5](https://github.com/ful1e5), GPLv3, credits in
-  `vendor/bibata-cursor/`.
+- [Fluent cursors](https://github.com/vinceliuice/Fluent-icon-theme/tree/master/cursors)
+  (`Fluent-dark-cursors`, prebuilt files at commit `c8a244f`) by
+  [vinceliuice](https://github.com/vinceliuice), GPLv3, license in `vendor/fluent-cursors/`.

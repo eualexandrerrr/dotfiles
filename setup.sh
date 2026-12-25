@@ -60,10 +60,11 @@ etapa_energia() {
 
     # O power.sh cuida do lado systemd; daqui pra baixo e Plasma (kscreenlocker e powerdevil).
     if command -v kwriteconfig6 >/dev/null 2>&1; then
-        # A tela nunca trava sozinha no meio do trabalho -- Meta+L continua travando a mao.
+        # O PC nunca bloqueia, nem com Meta+L: a ultima chave tira a acao de bloquear do Plasma.
         kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
         kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false
-        ok "bloqueio automatico de tela desligado"
+        kwriteconfig6 --file kdeglobals --group "KDE Action Restrictions" --key action/lock_screen false
+        ok "bloqueio de tela desligado, automatico e manual"
 
         local tela=(--file powerdevilrc --group AC --group Display)
         kwriteconfig6 "${tela[@]}" --key TurnOffDisplayWhenIdle true
@@ -72,6 +73,14 @@ etapa_energia() {
         kwriteconfig6 --file powerdevilrc --group AC --group SuspendAndShutdown --key AutoSuspendAction 0
         ok "monitores apagam em 5 min, sem escurecer antes nem suspender"
     fi
+}
+
+etapa_teclado() {
+    log "teclado: repeticao rapida"
+    kwriteconfig6 --notify --file kcminputrc --group Keyboard --key KeyRepeat repeat
+    kwriteconfig6 --notify --file kcminputrc --group Keyboard --key RepeatDelay 220
+    kwriteconfig6 --notify --file kcminputrc --group Keyboard --key RepeatRate 50
+    ok "220 ms para comecar, 50 letras por segundo"
 }
 
 etapa_atalhos() {
@@ -364,7 +373,7 @@ etapa_graficos() {
         printf 'GTK_IM_MODULE=simple\n'
         # O Spotify nao olha o LANG: sem LANGUAGE ele abre em ingles mesmo com pt_BR.UTF-8.
         printf 'LANGUAGE=pt_BR:pt\n'
-        printf 'XCURSOR_THEME=Bibata-Modern-Ice\nXCURSOR_SIZE=24\n'
+        printf 'XCURSOR_THEME=Fluent-dark-cursors\nXCURSOR_SIZE=24\n'
         if grep -qsx 0x10de /sys/bus/pci/devices/*/vendor; then
             printf 'LIBVA_DRIVER_NAME=nvidia\n__GLX_VENDOR_LIBRARY_NAME=nvidia\nNVD_BACKEND=direct\n'
         fi
@@ -618,7 +627,7 @@ etapa_servicos() {
         || falha "nao consegui mascarar o drkonqi-coredump-pickup"
 }
 
-ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos)
+ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel tema servicos)
 
 if [[ ${1:-} == --lista ]]; then
     printf 'etapas: %s\n' "${ETAPAS[*]}"
