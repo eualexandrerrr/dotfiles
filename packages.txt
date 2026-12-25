@@ -144,8 +144,9 @@ mariadb
 mariadb-clients
 
 [repo-oficial:painel-segundo-monitor]
-# RicePanel nativo (12/09/2026): musica pelo MPRIS, historico do Chrome, video do navegador
-# (yt-dlp resolve, GStreamer toca; gst-libav decodifica a live em H.264+AAC) e o build em Rust.
+# RicePanel em Rust (25/12/2026): paginas em WebKitGTK sobre layer-shell; o GStreamer toca o video.
+webkit2gtk-4.1
+gtk-layer-shell
 playerctl
 sqlite
 gst-plugins-base
@@ -153,8 +154,6 @@ gst-plugins-good
 gst-libav
 gst-plugin-va
 yt-dlp
-# A Estacao do RicePanel (consoles do txAdmin, Dev, Monitor) segue no electron do proprio
-# node_modules, nao no pacote do sistema; o Mirante e o binario em Rust do ricepanel.service.
 lm_sensors
 
 [repo-oficial:apps]

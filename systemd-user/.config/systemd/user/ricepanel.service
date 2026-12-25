@@ -1,18 +1,17 @@
 [Unit]
-Description=RicePanel: painel do monitor vertical (nativo)
+Description=RicePanel: painel do monitor vertical
 PartOf=graphical-session.target
-After=graphical-session.target apply-screens.service
+After=graphical-session.target apply-screens.service plasma-plasmashell.service
 # Sem isso os dois sobem juntos no login e o painel pode pedir a saída antes de
 # o apply-screens girar e posicionar o monitor.
 Wants=apply-screens.service
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-ExecCondition=%h/.dotfiles/bin/monitor.sh vertical
-WorkingDirectory=%h/Apps/desktop/RicePanel/cosmic
-# Layer surface: o compositor sabe em que saída o painel mora, então não há
-# mais ExecStartPost movendo janela. A saída vem do cosmic-config (`saida`).
-ExecStart=%h/Apps/desktop/RicePanel/cosmic/target/release/ricepanel
+# Sem monitor em pé ele espera e abre sozinho quando a tela liga.
+ExecStart=%h/Apps/desktop/RicePanel/nativo/target/release/ricepanel
+WorkingDirectory=%h/Apps/desktop/RicePanel/nativo
 Restart=on-failure
 RestartSec=5
 
