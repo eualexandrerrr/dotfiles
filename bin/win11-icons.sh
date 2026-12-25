@@ -6,7 +6,7 @@ set -euo pipefail
 REPO=https://github.com/yeyushengfan258/Win11-icon-theme.git
 COMMIT=a5b460a407da143b32f19a503d7fcebb3edf2371
 DESTINO="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
-MARCA="$DESTINO/Win11-dark/.dotfiles-$COMMIT-v4"
+MARCA="$DESTINO/Win11-dark/.dotfiles-$COMMIT-v5"
 [[ -f $MARCA ]] && exit 0
 
 tmp="$(mktemp -d)"
@@ -81,5 +81,9 @@ for tema in Win11 Win11-dark; do
         rm -f "$menu"
         cp "$arch" "$menu"
     done
+done
+for tema in Win11 Win11-dark; do
+    rm -f "$DESTINO/$tema/apps/scalable/org.kde.dolphin.svg"
+    cp "${DOTFILES_DIR:-$HOME/.dotfiles}/vendor/win11-icons/org.kde.dolphin.svg" "$DESTINO/$tema/apps/scalable/"
 done
 : > "$MARCA"
