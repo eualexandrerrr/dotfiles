@@ -36,6 +36,25 @@ function keepCalm(window) {
     calm(window);
 }
 
+function isQuietPopup(window) {
+    return window.popupWindow && window.transientFor &&
+        window.transientFor.desktopFileName === QUIET;
+}
+
+function owner(window) {
+    let top = window;
+    while (top.transientFor) {
+        top = top.transientFor;
+    }
+    return top;
+}
+
+function hidePopup(window) {
+    if (isQuietPopup(window)) {
+        window.opacity = owner(window) === workspace.activeWindow ? 1 : 0;
+    }
+}
+
 function onCurrentDesktop(window) {
     return !window.desktops.length ||
         window.desktops.includes(workspace.currentDesktopForScreen(window.output));
@@ -73,6 +92,12 @@ function toggleMinimizeAll() {
 
 workspace.windowList().forEach(keepCalm);
 workspace.windowAdded.connect(keepCalm);
+workspace.windowList().forEach(hidePopup);
+workspace.windowAdded.connect(window => {
+    window.transientChanged.connect(() => hidePopup(window));
+    hidePopup(window);
+});
+workspace.windowActivated.connect(() => workspace.windowList().forEach(hidePopup));
 workspace.windowAdded.connect(openOnMain);
 registerShortcut("dotfiles-minimize-all", "Minimizar tudo menos o RicePanel", "Meta+D", toggleMinimizeAll);
 registerShortcut("dotfiles-minimize-all-alt", "Minimizar tudo menos o RicePanel (Alt+D)", "Alt+D", toggleMinimizeAll);
