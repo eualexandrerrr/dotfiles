@@ -1,0 +1,8 @@
+[Unit]
+Description=LigaFoot promo natal
+
+[Timer]
+OnCalendar=*:48
+
+[Install]
+WantedBy=timers.target

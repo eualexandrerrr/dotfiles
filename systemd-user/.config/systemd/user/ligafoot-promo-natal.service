@@ -1,0 +1,9 @@
+[Unit]
+Description=LigaFoot promo natal
+Documentation=file:%h/Claude/retomada-linux/PROMOCAO.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Apps/mobile/LigaFootApp
+ExecStart=/usr/bin/python scripts/promo/natal.py enviar --log .tmp/promo/campanhaBR.log
+TimeoutStartSec=1500
