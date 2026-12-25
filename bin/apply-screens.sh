@@ -34,6 +34,19 @@ modos="$(kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g')"
 [[ -n $modos ]] || exit 0
 grep -qE "${PRINC_W}x${PRINC_H}@(179|180)" <<<"$modos" || PRINC_HZ=144
 
+kscreen-doctor -j 2>/dev/null | jq -e \
+    --arg p "$principal" --argjson pw $PRINC_W --argjson ph $PRINC_H --argjson phz $PRINC_HZ --argjson px $PRINC_X --argjson py $PRINC_Y \
+    --arg v "$vertical" --argjson vw $VERT_W --argjson vh $VERT_H --argjson vhz $VERT_HZ --argjson vx $VERT_X --argjson vy $VERT_Y '
+    def certa($nome; $w; $h; $hz; $x; $y; $giro):
+        .outputs[] | select(.name == $nome) | . as $o
+        | ($o.modes[] | select(.id == $o.currentModeId)) as $m
+        | $o.enabled and $o.rotation == $giro and $o.pos.x == $x and $o.pos.y == $y
+          and $m.size.width == $w and $m.size.height == $h and (($m.refreshRate - $hz) | fabs) < 1;
+    ([.outputs[] | select(.name == $p) | .priority][0]) as $pp
+    | ([.outputs[] | select(.name == $v) | .priority][0]) as $pv
+    | certa($p; $pw; $ph; $phz; $px; $py; 1) and certa($v; $vw; $vh; $vhz; $vx; $vy; 2) and $pp < $pv
+    ' >/dev/null 2>&1 && exit 0
+
 kscreen-doctor \
     "output.$vertical.mode.${VERT_W}x${VERT_H}@${VERT_HZ}" \
     "output.$vertical.rotation.left" \

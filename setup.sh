@@ -17,23 +17,15 @@ TOTAL=0
 
 log()   { N=$((N+1)); printf '\n%s==>%s [%d/%d] %s\n' "$BLU" "$END" "$N" "$TOTAL" "$*"; }
 ok()    { printf '%s  ok%s %s\n' "$GRN" "$END" "$*"; }
+warn()  { printf '%s  !!%s %s\n' "$YEL" "$END" "$*" >&2; }
 falha() { printf '%s  !!%s %s\n' "$YEL" "$END" "$*" >&2; FALHAS+=("$*"); }
 
 etapa_links() {
     log "links do stow"
     command -v stow >/dev/null 2>&1 || { falha "stow nao instalado"; return; }
-    local pkg nome n=0
-    for pkg in "$DOTFILES_DIR"/*/; do
-        nome="$(basename "$pkg")"
-        [[ $nome == .git ]] && continue
-        find "$pkg" -mindepth 1 -maxdepth 1 -name '.*' -print -quit 2>/dev/null | grep -q . || continue
-        if stow --no-folding --restow --target="$HOME" --dir="$DOTFILES_DIR" "$nome" 2>/dev/null; then
-            n=$((n+1))
-        else
-            falha "stow recusou o pacote $nome"
-        fi
-    done
-    ok "$n pacote(s) relinkado(s)"
+    source "$DOTFILES_DIR/bin/links.sh"
+    link_packages || falha "algum pacote nao foi linkado, veja o aviso acima"
+    ok "$LINKS arquivos linkados"
 }
 
 etapa_home() {
@@ -301,6 +293,12 @@ etapa_arquivos() {
         falha "dolphin nao instalado"
     fi
 
+    if command -v balooctl6 >/dev/null 2>&1; then
+        kwriteconfig6 --file baloofilerc --group General --key "only basic indexing" true \
+            && ok "busca de arquivos so pelo nome, sem ler o conteudo" \
+            || falha "nao configurei a busca de arquivos"
+    fi
+
     if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file dolphinrc --group DetailsMode --key ExpandableFolders false \
             && ok "sem seta de expandir pasta no modo Detalhes" \
@@ -333,49 +331,14 @@ etapa_arquivos() {
 etapa_sistema() {
     log "tuning de sistema: zram, sysctl e desempenho maximo"
 
-    # A Proton mapeia muita regiao de memoria; o padrao do kernel (65530) estoura e o jogo
-    # morre com "out of memory" mesmo com RAM sobrando.
-    printf 'vm.max_map_count = 2147483642\n' | sudo tee /etc/sysctl.d/99-jogos.conf >/dev/null \
-        && ok "/etc/sysctl.d/99-jogos.conf (max_map_count pra jogo)"
+    local origem arquivo
+    while IFS= read -r -d '' origem; do
+        arquivo="/${origem#"$DOTFILES_DIR/system/"}"
+        sudo install -Dm644 "$origem" "$arquivo" && ok "$arquivo" || falha "nao gravou $arquivo"
+    done < <(find "$DOTFILES_DIR/system" -type f -print0 | sort -z)
 
-    # zram com zstd: metade da RAM, teto de 8 GB. Os valores de vm.* sao os recomendados
-    # quando o swap e comprimido em RAM -- swappiness alto de proposito, porque paginar pro
-    # zram custa CPU, nao disco.
-    sudo mkdir -p /etc/systemd
-    printf '[zram0]\nzram-size = min(ram / 2, 8192)\ncompression-algorithm = zstd\n' \
-        | sudo tee /etc/systemd/zram-generator.conf >/dev/null \
-        && ok "/etc/systemd/zram-generator.conf (zstd, min(ram/2, 8192))"
-
-    printf 'vm.swappiness = 180\nvm.watermark_boost_factor = 0\nvm.watermark_scale_factor = 125\nvm.page-cluster = 0\n' \
-        | sudo tee /etc/sysctl.d/99-zram.conf >/dev/null \
-        && ok "/etc/sysctl.d/99-zram.conf"
-
-    printf '%s\n' \
-        'vm.vfs_cache_pressure = 50' \
-        'vm.dirty_ratio = 10' \
-        'vm.dirty_background_ratio = 3' \
-        'kernel.nmi_watchdog = 0' \
-        'kernel.split_lock_mitigate = 0' \
-        | sudo tee /etc/sysctl.d/99-desempenho.conf >/dev/null \
-        && ok "/etc/sysctl.d/99-desempenho.conf (cache de arquivos e escrita em disco)"
-
-    printf '%s\n' 'ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="none"' \
-        | sudo tee /etc/udev/rules.d/60-nvme-scheduler.rules >/dev/null \
-        && sudo udevadm control --reload \
-        && sudo udevadm trigger --subsystem-match=block --action=change \
-        && ok "NVMe sem escalonador no caminho"
-
+    sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=block --action=change
     sudo sysctl --system >/dev/null 2>&1
-
-    # Desempenho maximo o tempo todo: esta maquina nunca corre em bateria e o custo de manter
-    # a CPU no teto e so consumo. O tmpfiles roda a cada boot, depois que os drivers ja
-    # criaram os arquivos em /sys -- por isso aqui, e nao num sysctl.
-    printf '%s\n' \
-        'w- /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor - - - - performance' \
-        'w- /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference - - - - performance' \
-        'w- /sys/kernel/mm/transparent_hugepage/defrag - - - - defer+madvise' \
-        | sudo tee /etc/tmpfiles.d/99-desempenho.conf >/dev/null \
-        && ok "/etc/tmpfiles.d/99-desempenho.conf (CPU no teto e paginas grandes a cada boot)"
     sudo systemd-tmpfiles --create /etc/tmpfiles.d/99-desempenho.conf >/dev/null 2>&1
 
     # Sem isso o Xwayland nasce com teclado us e o ABNT2 some dentro de app X11 (Wine).

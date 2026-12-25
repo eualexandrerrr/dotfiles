@@ -5,7 +5,11 @@ HISTSIZE=1000000
 SAVEHIST=$HISTSIZE
 setopt EXTENDED_HISTORY HIST_IGNORE_DUPS SHARE_HISTORY AUTO_CD
 
-autoload -Uz compinit && compinit
+autoload -Uz compinit
+() {
+    setopt local_options extended_glob
+    if [[ -n $HOME/.zcompdump(#qN.mh-24) ]]; then compinit -C; else compinit && touch "$HOME/.zcompdump"; fi
+}
 zstyle ':completion:*' menu select
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' group-name ''
@@ -25,7 +29,6 @@ zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 
 _comp_options+=(globdots)
 
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 [[ -f /usr/share/fzf/key-bindings.zsh ]] && source /usr/share/fzf/key-bindings.zsh
 [[ -f /usr/share/fzf/completion.zsh ]]   && source /usr/share/fzf/completion.zsh
 
@@ -84,9 +87,6 @@ command -v mise    >/dev/null 2>&1 && eval "$(mise activate zsh)"
 command -v atuin   >/dev/null 2>&1 && eval "$(atuin init zsh --disable-up-arrow)"
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
-# Credenciais e variáveis privadas ficam no dotfiles-private
-[[ -f "$HOME/.dotfiles-private/env.sh" ]] && source "$HOME/.dotfiles-private/env.sh"
-
 # Terminal aberto por uma sessão do Claude Code herda CLAUDE_CODE_CHILD_SESSION=1,
 # e um `claude` iniciado aqui vira "sessão filha": não grava transcript e some do
 # /resume. Num shell interativo essa marca é sempre falsa — limpar.
@@ -119,3 +119,5 @@ bindkey -M menuselect '^[[A' up-line-or-history
 bindkey -M menuselect '^[[B' down-line-or-history
 bindkey -M menuselect '^[[C' forward-char
 bindkey -M menuselect '^[[D' backward-char
+
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

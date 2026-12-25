@@ -64,6 +64,9 @@ o modulo para os dois (dai o `linux-cachyos-headers`). Nao instale `linux-cachyo
 conflita com o `nvidia-open-dkms` (`NVIDIA-MODULE`) e, com `--noconfirm`, o pacman aborta e o
 kernel nao entra. Os outros ajustes de desempenho estao na `etapa_sistema`.
 
+Arquivo de `/etc` mora em `system/etc/`, com o mesmo caminho do destino, e a etapa `sistema` copia
+todos. Os links da home saem de um lugar so, `bin/links.sh`, usado pelo `install.sh` e pelo `setup.sh`.
+
 ## Cache de pacotes
 
 `CacheDir` do pacman e `PKGDEST` do makepkg apontam pra `/home/.pkgcache/` (`pacman/`, do
