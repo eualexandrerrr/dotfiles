@@ -35,7 +35,7 @@ CACHE_AUR="$CACHE_BASE/aur"
 
 T0=$SECONDS
 STEP=0
-TOTAL_STEPS=25
+TOTAL_STEPS=26
 [[ ${SKIP_NVIDIA:-0} == 1 ]] && TOTAL_STEPS=$((TOTAL_STEPS - 2))
 WARNS=()
 ETAPAS_FALHA=()
@@ -672,6 +672,16 @@ install_maestro() {
     fi
 }
 
+install_claude_tools() {
+    log "ferramentas do Claude Code (MCPs e crawl4ai)"
+    if bash "$DOTFILES_DIR/bin/claude-tools.sh"; then
+        ok "ferramentas do Claude prontas"
+    else
+        warn "ferramentas do Claude incompletas; depois rode: bash ~/.dotfiles/bin/claude-tools.sh"
+        return 1
+    fi
+}
+
 summary() {
     local cor=$GRN titulo="instalacao concluida sem pendencias"
     if (( ${#OFICIAL_FALTANDO[@]} + ${#AUR_FALHA[@]} + ${#SERV_FALHA[@]} + ${#ETAPAS_FALHA[@]} )); then cor=$YEL; titulo="instalacao concluida COM pendencias"; fi
@@ -756,6 +766,7 @@ main() {
     etapa install_node_tools
     etapa install_android_sdk
     etapa install_maestro
+    etapa install_claude_tools
     etapa configure_nvidia
     etapa configure_resiliencia_boot
     etapa instalar_kernel_cachyos

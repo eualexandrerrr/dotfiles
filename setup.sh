@@ -560,6 +560,12 @@ etapa_servicos() {
         && ok "apply-screens.timer habilitado" \
         || falha "apply-screens.timer nao habilitado"
 
+    if [[ -x "$HOME/Claude/ferramentas/backup-ligafoot-db.sh" ]]; then
+        /usr/bin/systemctl --user enable --now backup-ligafoot-db.timer >/dev/null 2>&1 \
+            && ok "backup-ligafoot-db.timer habilitado" \
+            || falha "backup-ligafoot-db.timer nao habilitado"
+    fi
+
     if [[ -f "$HOME/Apps/desktop/RicePanel/nativo/Cargo.toml" ]]; then
         /usr/bin/systemctl --user enable ricepanel.service >/dev/null 2>&1 \
             && ok "ricepanel.service habilitado" \

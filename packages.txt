@@ -142,6 +142,10 @@ scrcpy
 cloudflared
 mariadb
 mariadb-clients
+python-boto3
+python-google-auth
+python-pyjwt
+python-requests
 
 [repo-oficial:painel-segundo-monitor]
 # RicePanel em Rust (25/12/2026): paginas em WebKitGTK sobre layer-shell; o GStreamer toca o video.
