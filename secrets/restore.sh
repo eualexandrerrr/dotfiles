@@ -39,18 +39,8 @@ chave_usada=""
 if [[ -n $CHAVE && -f $CHAVE ]]; then
     chave_usada="$CHAVE"
     ok "chave lida do pendrive $ROTULO_PENDRIVE"
-elif [[ -f $PRIVADO/chave.txt.age ]]; then
-    aviso "pendrive $ROTULO_PENDRIVE nao encontrado, caindo na recuperacao por senha"
-    chave_usada="$(mktemp)"
-    chmod 600 "$chave_usada"
-    if ! age -d -o "$chave_usada" "$PRIVADO/chave.txt.age"; then
-        rm -f "$chave_usada"
-        aviso "senha recusada, credenciais nao restauradas"
-        exit 0
-    fi
-    trap 'rm -f "$chave_usada"' EXIT
 else
-    aviso "sem chave no pendrive e sem chave.txt.age, credenciais nao restauradas"
+    aviso "sem a chave do pendrive $ROTULO_PENDRIVE, credenciais nao restauradas"
     exit 0
 fi
 

@@ -4,8 +4,7 @@
 #   ~/.dotfiles/secrets/save.sh
 #
 # A chave privada mora no pendrive do Ventoy, nunca no repo. O repo guarda so o
-# segredos.tar.age e uma copia da propria chave cifrada por senha (chave.txt.age), que e o
-# unico jeito de voltar se o pendrive sumir.
+# segredos.tar.age, e o pendrive leva uma copia dele ao lado da chave.
 set -euo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
@@ -47,12 +46,9 @@ EXCLUIR=(--exclude=perfil-navegador --exclude=Cache --exclude=node_modules --exc
 tar czf - -C "$HOME" "${EXCLUIR[@]}" "${itens[@]}" | age -r "$destinatario" -o "$PRIVADO/segredos.tar.age"
 ok "segredos.tar.age gravado ($(du -h "$PRIVADO/segredos.tar.age" | cut -f1))"
 
-if [[ ! -f $PRIVADO/chave.txt.age ]]; then
-    printf '\nAgora uma senha para a copia de recuperacao da chave.\n'
-    printf 'E o que te salva se o pendrive sumir. Guarde no gerenciador de senhas.\n'
-    age -p -o "$PRIVADO/chave.txt.age" < "$CHAVE"
-    ok "chave.txt.age gravado (recuperacao por senha)"
-fi
+cp "$PRIVADO/segredos.tar.age" "${CHAVE%/*}/segredos.tar.age"
+sync -f "${CHAVE%/*}"
+ok "copia do pacote atualizada no pendrive"
 
 # O repo privado ja tem .gitignore proprio (os .env reais ficam de fora). Nao
 # sobrescreve: so garante que o pacote cifrado nao caia numa regra ampla.
