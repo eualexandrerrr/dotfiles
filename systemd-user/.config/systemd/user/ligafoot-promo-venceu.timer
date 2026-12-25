@@ -1,0 +1,8 @@
+[Unit]
+Description=LigaFoot promo venceu
+
+[Timer]
+OnCalendar=*:15,45
+
+[Install]
+WantedBy=timers.target

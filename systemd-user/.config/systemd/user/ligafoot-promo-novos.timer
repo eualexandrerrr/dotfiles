@@ -1,0 +1,8 @@
+[Unit]
+Description=LigaFoot promo novos
+
+[Timer]
+OnCalendar=*:00,30
+
+[Install]
+WantedBy=timers.target
