@@ -205,9 +205,9 @@ etapa_claude() {
     # stow porque o ~/.claude e escrito pelo proprio Claude Code o tempo todo -- um symlink
     # ali some no primeiro save atomico. Copia por cima, que e o que o repo manda.
     local item
-    for item in CLAUDE.md statusline.js mcp-doctor.js commands skills bin docs; do
+    for item in CLAUDE.md statusline.js mcp-doctor.js commands skills agents bin docs; do
         [[ -e "$fonte/$item" ]] || continue
-        cp -a "$fonte/$item" "$HOME/.claude/" 2>/dev/null \
+        cp -aL "$fonte/$item" "$HOME/.claude/" 2>/dev/null \
             && ok "~/.claude/$item" \
             || falha "~/.claude/$item nao copiado"
     done

@@ -595,6 +595,26 @@ clonar_central() {
     rm -rf "$tmp"
 }
 
+clone_vault() {
+    log "cofre de notas (repo privado)"
+    local target="$HOME/Obisidian"
+    local repo="${VAULT_REPO:-git@github.com:eualexandrerrr/Obisidian.git}"
+
+    if [[ -d $target/.git ]]; then
+        ok "$target ja clonado"
+        return 0
+    fi
+
+    if GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15" \
+        git clone --quiet "$repo" "$target" 2>/dev/null \
+        || GIT_TERMINAL_PROMPT=0 git clone --quiet \
+            "${repo/#git@github.com:/https:\/\/github.com\/}" "$target" 2>/dev/null; then
+        ok "$target clonado"
+    else
+        warn "sem acesso a $repo -- os guias de ~/Claude apontam para ele"
+    fi
+}
+
 configure_login() {
     local sessao=plasma.desktop
     log "configurando sddm (sessao $sessao, login automatico)"
@@ -771,6 +791,7 @@ main() {
     etapa home_enxuta
     etapa restaurar_segredos
     etapa clonar_central
+    etapa clone_vault
     etapa configure_login
     etapa agendar_primeiro_login
     etapa verificar

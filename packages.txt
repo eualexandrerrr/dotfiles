@@ -170,6 +170,7 @@ dmidecode
 fio
 glmark2
 libva-utils
+libatomic
 lib32-mangohud
 mangohud
 mesa-utils
