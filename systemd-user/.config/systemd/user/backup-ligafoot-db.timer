@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup do banco do LigaFoot todo dia as 05:30
+
+[Timer]
+OnCalendar=*-*-* 05:30:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

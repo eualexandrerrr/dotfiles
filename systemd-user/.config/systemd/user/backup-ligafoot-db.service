@@ -1,0 +1,11 @@
+[Unit]
+Description=Backup diario do banco do LigaFoot (dump, criptografia, Drive e GitHub)
+Documentation=file:%h/Claude/ferramentas/backup-ligafoot-db.sh
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStartPre=/usr/bin/bash -c 'for _ in $(seq 1 24); do getent hosts github.com >/dev/null 2>&1 && exit 0; sleep 5; done; exit 1'
+ExecStart=%h/Claude/ferramentas/backup-ligafoot-db.sh
+TimeoutStartSec=3600
