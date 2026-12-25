@@ -228,7 +228,7 @@
        fill="currentColor"
        opacity="0.6"
        id="rect1718"
-       style="opacity:1" />
+       style="opacity:.45" />
   </g>
   <g
      id="topleft"
@@ -239,7 +239,7 @@
        fill="currentColor"
        opacity="0.6"
        id="path1721"
-       style="opacity:1" />
+       style="opacity:.45" />
   </g>
   <g
      id="topright"
@@ -250,7 +250,7 @@
        fill="currentColor"
        opacity="0.6"
        id="path1724"
-       style="opacity:1" />
+       style="opacity:.45" />
   </g>
   <g
      id="bottom"
@@ -265,7 +265,7 @@
        fill="currentColor"
        opacity="0.6"
        id="rect1727"
-       style="opacity:1" />
+       style="opacity:.45" />
   </g>
   <g
      id="bottomleft"
@@ -276,7 +276,7 @@
        fill="currentColor"
        opacity="0.6"
        id="path1730"
-       style="opacity:1" />
+       style="opacity:.45" />
   </g>
   <g
      id="bottomright"
@@ -287,7 +287,7 @@
        fill="currentColor"
        opacity="0.6"
        id="path1733"
-       style="opacity:1" />
+       style="opacity:.45" />
   </g>
   <g
      id="left"
@@ -302,7 +302,7 @@
        fill="currentColor"
        opacity="0.6"
        id="rect1736"
-       style="opacity:1" />
+       style="opacity:.45" />
   </g>
   <g
      id="right"
@@ -316,7 +316,7 @@
        fill="currentColor"
        opacity="0.6"
        id="rect1739"
-       style="opacity:1" />
+       style="opacity:.45" />
   </g>
   <rect
      id="center"
@@ -327,7 +327,7 @@
      class="ColorScheme-Background"
      fill="currentColor"
      opacity=".6"
-     style="opacity:1" />
+     style="opacity:.45" />
   <rect
      id="hint-top-margin"
      x="64"

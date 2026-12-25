@@ -504,6 +504,10 @@ etapa_painel() {
         && ok "badge de + nas janelas agrupadas removido do tema" \
         || falha "nao consegui remover o badge de grupo do tema"
 
+    "$DOTFILES_DIR/bin/apply-taskbar-preview.sh" \
+        && ok "previa das janelas menor, mais junta e sem espera" \
+        || falha "nao consegui ajustar a previa das janelas"
+
     if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file plasmarc --group PlasmaToolTips --key Delay 1 \
             && ok "preview ao passar o mouse sem atraso" \
