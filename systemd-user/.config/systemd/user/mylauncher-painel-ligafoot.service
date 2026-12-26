@@ -1,0 +1,7 @@
+[Unit]
+Description=Painel do MyLauncher: bugs do LigaFoot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/node %h/Apps/mobile/MyLauncher/painel/fontes/ligafoot.mjs
+TimeoutStartSec=90
