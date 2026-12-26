@@ -22,10 +22,14 @@ Em 24/12/2026 ele decidiu sair do Windows e reinstalar pelo instalador proprio
 (`github.com/eualexandrerrr/MyArchISO`), que clona este repo e roda o `install.sh`. O objetivo e
 o desktop sair configurado inteiro de primeira, sem toque manual.
 
-O desktop e **KDE Plasma com cara de Windows 11**, a pedido dele: barra embaixo com menu e
-icones no centro (`bin/apply-panel.sh`, monta uma vez no primeiro login; `--force` refaz) e
-Dolphin em Detalhes com abas e caminho completo (etapa `arquivos`). Fora isso, nao proponha
-personalizacao de desktop.
+O desktop e **KDE Plasma no estilo do Android novo (Material 3 Expressive)**, aprovado por ele em
+26/12/2026 no lugar da cara de Windows 11: preto neutro, destaque lilas, letra Google Sans Flex. A
+barra segue embaixo, 48 px, com menu e icones no centro (`bin/apply-panel.sh`, monta uma vez no
+primeiro login; `--force` refaz) e o Dolphin em Detalhes com abas e caminho completo (etapa
+`arquivos`). Quem aplica: `bin/apply-theme-expressive.sh` (tema), `bin/apply-widgets.sh` (`widgets/`:
+menu, painel rapido, relogio) e `bin/apply-screens-look.sh` (`screens/`: login, bloqueio, abertura,
+desligar, Alt+Tab, volume na tela). O visual antigo volta com `bin/desktop-look.sh restore windows11`.
+Fonte de widget e de tela entra por copia, nunca por stow: o KPackage recusa link para fora do pacote.
 
 Placa-mae ASUS TUF Gaming B550M-PLUS, sem wifi e sem bluetooth. A **RTX 3090 e a unica placa de
 video** e desenha os dois monitores, por DisplayPort. A RX 550, a VM Windows com passthrough e o

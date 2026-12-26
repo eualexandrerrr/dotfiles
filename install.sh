@@ -640,6 +640,7 @@ EOF
         printf '[General]\ntype=image\nbackground=%s\n' /usr/share/backgrounds/dotfiles/login.jpg \
             | sudo tee "$breeze/theme.conf.user" >/dev/null
     fi
+    "$DOTFILES_DIR/bin/apply-screens-look.sh" --login || warn "tela de login ficou no padrao do KDE"
     ok "/etc/sddm.conf.d/10-dotfiles.conf (login automatico de $USER em $sessao)"
 }
 

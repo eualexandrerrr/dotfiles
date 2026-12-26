@@ -1,0 +1,6 @@
+module org.kde.plasma.workspace.osd
+optional plugin plasmashell_osd
+classname org_kde_plasma_workspace_osdPlugin
+depends QtQuick
+Osd 254.0 Osd.qml
+OsdItem 254.0 OsdItem.qml

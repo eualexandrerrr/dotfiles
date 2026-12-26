@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Id": "org.kde.expressive.switcher",
+        "Name": "Expressive",
+        "Description": "Window thumbnails with the icon and the name under each one",
+        "License": "GPL"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}

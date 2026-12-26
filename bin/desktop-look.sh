@@ -43,6 +43,10 @@ case "${1:-}" in
             fi
         done
         printf '%s\n' "$name" > "$STORE/../look"
+        case "$name" in
+            expressive*) "$(dirname "$(readlink -f "$0")")/apply-screens-look.sh" ;;
+            *) "$(dirname "$(readlink -f "$0")")/apply-screens-look.sh" --remove ;;
+        esac
         qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1
         for signal in 0 1 2 3 4 5; do
             dbus-send --session --type=signal /KGlobalSettings \

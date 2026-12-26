@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=Expressive
+Description=Login screen in the Material 3 Expressive style
+Author=Alexandre Rangel
+Copyright=(c) 2014, David Edmundson; (c) 2026, Alexandre Rangel
+License=LGPL-2.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/eualexandrerrr/dotfiles
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=expressive
+Theme-API=2.0
+QtVersion=6

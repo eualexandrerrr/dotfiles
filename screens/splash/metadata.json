@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "org.kde.expressive.splash",
+        "Name": "Expressive",
+        "Description": "Black opening screen with the distribution logo and a bar that follows the startup",
+        "License": "GPL-2.0+"
+    },
+    "X-Plasma-APIVersion": "2"
+}

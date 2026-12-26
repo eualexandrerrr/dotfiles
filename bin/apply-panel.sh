@@ -17,6 +17,10 @@ done
 "$(dirname "$(readlink -f "$0")")/apply-widgets.sh"
 
 js=$(cat <<'JS'
+function semMidia(bandeja) {
+    bandeja.currentConfigGroup = ["General"];
+    bandeja.writeConfig("extraItems", String(bandeja.readConfig("extraItems")).split(",").filter(id => id && id !== "org.kde.plasma.mediacontroller"));
+}
 var antigos = panels();
 var barra = new Panel;
 barra.location = "bottom";
@@ -43,7 +47,7 @@ tarefas.writeConfig("indicateAudioStreams", false);
 barra.addWidget("org.kde.plasma.panelspacer");
 barra.addWidget("org.kde.expressive.quicksettings");
 barra.addWidget("org.kde.expressive.clock");
-barra.addWidget("org.kde.plasma.systemtray");
+semMidia(barra.addWidget("org.kde.plasma.systemtray"));
 barra.addWidget("org.kde.expressive.corner");
 if (tarefas && barra.widgetIds.length >= 8) {
     for (var i = 0; i < antigos.length; i++) antigos[i].remove();

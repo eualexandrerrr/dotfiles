@@ -532,16 +532,6 @@ etapa_painel() {
         kwriteconfig6 --file plasmarc --group PlasmaToolTips --key Delay 1 \
             && ok "preview ao passar o mouse sem atraso" \
             || falha "nao consegui zerar o atraso do tooltip"
-
-        # A miniatura de janela do hover no icone agrupado nao tem tamanho proprio pra
-        # configurar -- escala com Kirigami.Units.gridUnit, que vem da fonte geral. Um ponto
-        # a menos encolhe o preview (e o resto da interface, mais discreto).
-        local fonte="Noto Sans,9,-1,5,50,0,0,0,0,0"
-        kwriteconfig6 --file kdeglobals --group General --key font "$fonte"
-        kwriteconfig6 --file kdeglobals --group General --key menuFont "$fonte"
-        kwriteconfig6 --file kdeglobals --group General --key toolBarFont "$fonte" \
-            && ok "fonte geral em 9pt, preview do hover menor" \
-            || falha "nao consegui reduzir a fonte geral"
     fi
 }
 
@@ -566,6 +556,9 @@ etapa_tema() {
     "$DOTFILES_DIR/bin/apply-theme-expressive.sh" \
         && ok "cores, janelas, icones, letra, cursor e GTK" \
         || falha "nao consegui aplicar o tema"
+    "$DOTFILES_DIR/bin/apply-screens-look.sh" \
+        && ok "login, bloqueio, abertura, desligar, Alt+Tab e volume na tela" \
+        || falha "telas do sistema ficaram no padrao do KDE"
 }
 
 etapa_termax() {

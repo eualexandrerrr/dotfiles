@@ -5,7 +5,7 @@
 Post-install for my development machine: **Arch Linux + KDE Plasma** on Wayland, with an RTX
 3090. Every config in its own package, symlinked by GNU Stow.
 
-The desktop is Plasma laid out like Windows 11: bottom taskbar with the menu and icons centered,
+The desktop is Plasma styled after Material 3 Expressive: bottom taskbar with the menu and icons centered,
 tray and clock on the right, and Dolphin in Details view with tabs and a clickable path. The rest
 of the repo covers what Plasma does not do: driver, system tuning, packages and credentials.
 
@@ -154,7 +154,16 @@ anything.
 
 ## Credits
 
-The `plasma/` package vendors the dark variant of the [Win11OS KDE theme](https://github.com/yeyushengfan258/Win11OS-kde)
+The current look follows Material 3 Expressive and is built on these projects:
+
+- [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) by Google, OFL 1.1, in `vendor/google-sans-flex/`.
+- [Material Symbols](https://github.com/google/material-design-icons) by Google, Apache-2.0, in `vendor/material-symbols/`.
+- [KDE Plasma](https://invent.kde.org/plasma): the widgets in `widgets/`, the screens in `screens/`
+  (lock, logout, login, window switcher, on-screen display) and the Union style in `plasma/` started
+  from the Breeze, Kickoff, Task Manager, System Tray, SDDM and KWin sources, GPL/LGPL-2.0-or-later
+  and BSD-2-Clause, with the original copyright lines kept in each derived file.
+
+The previous Windows 11 look is still here. The `plasma/` package vendors the dark variant of the [Win11OS KDE theme](https://github.com/yeyushengfan258/Win11OS-kde)
 by [yeyushengfan258](https://github.com/yeyushengfan258), licensed GPLv3 (kept in
 `vendor/win11os/`): Aurorae window decoration, color scheme, Kvantum style and the Plasma
 desktop/splash. Changed here: the panel, title bar, separators and task indicators were
