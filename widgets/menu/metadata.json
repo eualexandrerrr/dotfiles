@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Alexandre Rangel" }],
+        "Category": "Application Launchers",
+        "Description": "Applications, search, places and session",
+        "Description[pt_BR]": "Aplicativos, busca, locais e sessão",
+        "Icon": "start-here-kde",
+        "Id": "org.kde.expressive.menu",
+        "License": "GPL-2.0-or-later",
+        "Name": "Application Menu",
+        "Name[pt_BR]": "Menu de aplicativos"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

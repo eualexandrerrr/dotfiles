@@ -8,6 +8,8 @@ T.TextField {
     property string symbol: "search"
     property string hint: "Pesquisar"
     property bool secret: false
+    property bool quiet: false
+    property int glyph: 20
 
     implicitHeight: 44
     leftPadding: 46
@@ -25,17 +27,17 @@ T.TextField {
     background: Rectangle {
         radius: height / 2
         color: root.hovered ? "#2c2c2c" : "#242424"
-        border.width: root.activeFocus ? 2 : 0
+        border.width: root.activeFocus && !(root.quiet && root.text.length === 0) ? 2 : 0
         border.color: "#b0aeff"
         Sym {
-            x: 14
+            x: root.leftPadding - root.glyph - 12
             anchors.verticalCenter: parent.verticalCenter
             name: root.symbol
-            size: 20
+            size: root.glyph
             color: "#b9b9b9"
         }
         Txt {
-            x: 46
+            x: root.leftPadding
             anchors.verticalCenter: parent.verticalCenter
             visible: root.text.length === 0 && root.preeditText.length === 0
             text: root.hint

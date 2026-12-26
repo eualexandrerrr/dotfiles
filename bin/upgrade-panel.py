@@ -4,7 +4,11 @@ import sys
 from pathlib import Path
 
 path = Path(sys.argv[1])
-text = path.read_text()
+before = path.read_text()
+text = re.sub(r"(?m)^plugin=org\.kde\.plasma\.kickoff$", "plugin=org.kde.expressive.menu", before)
+if text != before:
+    path.write_text(text)
+    print("upgrade-panel: menu trocado")
 if "org.kde.expressive.quicksettings" in text:
     sys.exit(0)
 

@@ -26,12 +26,7 @@ barra.hiding = "none";
 barra.floating = false;
 barra.opacity = "translucent";
 barra.addWidget("org.kde.plasma.panelspacer");
-var menu = barra.addWidget("org.kde.plasma.kickoff");
-menu.currentConfigGroup = ["General"];
-menu.writeConfig("showActionButtonCaptions", false);
-menu.currentConfigGroup = [];
-menu.writeConfig("popupWidth", 900);
-menu.writeConfig("popupHeight", 780);
+barra.addWidget("org.kde.expressive.menu");
 var tarefas = barra.addWidget("org.kde.plasma.icontasks");
 tarefas.currentConfigGroup = ["General"];
 tarefas.writeConfig("launchers", [
