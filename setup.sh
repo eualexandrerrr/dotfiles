@@ -556,11 +556,11 @@ etapa_carteira() {
 }
 
 etapa_tema() {
-    log "tema no tom do Windows 11"
+    log "tema no estilo do Android novo (Material 3 Expressive)"
     bash "$DOTFILES_DIR/bin/win11-icons.sh" || falha "icones do Windows 11 nao baixados"
     "$DOTFILES_DIR/bin/apply-tray.sh" --force || falha "icones da bandeja nao entraram"
-    "$DOTFILES_DIR/bin/apply-theme-win11os-dark.sh" \
-        && ok "cores, decoracao, icones, cursor, GTK, splash e painel opaco" \
+    "$DOTFILES_DIR/bin/apply-theme-expressive.sh" \
+        && ok "cores, janelas, icones, letra, cursor e GTK" \
         || falha "nao consegui aplicar o tema"
 }
 

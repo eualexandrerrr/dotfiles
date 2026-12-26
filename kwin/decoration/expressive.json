@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Description": "Rounded Material 3 Expressive window frame on black",
+        "EnabledByDefault": false,
+        "Id": "org.kde.expressive",
+        "Name": "Expressive"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "recommendedBorderSize": "None",
+        "styles": ["shadow", "titled"]
+    }
+}

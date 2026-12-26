@@ -1,0 +1,359 @@
+arrow_back: go-previous go-previous-view draw-arrow-back go-previous-skip
+arrow_forward: go-next go-next-view go-next-skip
+arrow_upward: go-up go-parent-folder
+arrow_downward: go-down
+chevron_left: go-previous-symbolic arrow-left arrow-left-double-page pane-hide pan-start
+chevron_right: go-next-symbolic arrow-right pan-end
+keyboard_arrow_down: arrow-down pan-down spinbox-down
+keyboard_arrow_up: arrow-up pan-up spinbox-up
+keyboard_double_arrow_right: arrow-right-double
+keyboard_double_arrow_left: arrow-left-double
+keyboard_double_arrow_up: arrow-up-double
+keyboard_double_arrow_down: arrow-down-double
+first_page: go-first go-first-view
+last_page: go-last go-last-view
+vertical_align_top: go-top
+vertical_align_bottom: go-bottom
+home: go-home user-home folder-home
+add: list-add tab-new document-new-add value-increase spinbox-increase add contact-new-add
+remove: list-remove value-decrease spinbox-decrease remove
+close: window-close dialog-close tab-close window-close-symbolic edit-none
+cancel: dialog-cancel edit-delete-remove process-stop action-unavailable
+check: dialog-ok dialog-ok-apply checkmark emblem-default emblem-ok-symbolic emblem-checked
+done_all: dialog-apply edit-select-all-done
+search: search edit-find system-search find-location nepomuk edit-find-symbolic plasma-search preferences-desktop-search krunner
+find_replace: edit-find-replace
+backspace: edit-clear edit-clear-locationbar-rtl edit-clear-locationbar-ltr
+clear_all: edit-clear-all edit-clear-history
+content_copy: edit-copy
+content_cut: edit-cut
+content_paste: edit-paste klipper edit-paste-in-place
+content_paste_go: edit-paste-style
+link: edit-copy-path insert-link link edit-link
+undo: edit-undo edit-reset
+redo: edit-redo
+delete: edit-delete user-trash trash-empty user-trash-full edit-delete-shred
+delete_forever: edit-delete-shred trash-empty-symbolic
+edit: edit-rename document-edit edit-entry document-properties-edit draw-freehand editor edit-comment
+select_all: edit-select-all edit-select
+deselect: edit-select-none
+flip_to_front: edit-select-invert
+menu: application-menu open-menu overflow-menu-left
+more_vert: view-more overflow-menu view-more-symbolic
+more_horiz: view-more-horizontal
+settings: configure settings-configure systemsettings preferences-system configure-shortcuts-default
+tune: configure-toolbars preferences-other adjustlevels adjusthsl preferences-desktop preferences-system-windows-effect-config
+keyboard: configure-shortcuts input-keyboard preferences-desktop-keyboard
+keyboard_command_key: preferences-desktop-keyboard-shortcut
+keyboard_onscreen_: none
+keyboard_alt: input-keyboard-virtual input-keyboard-virtual-on input-keyboard-virtual-off
+folder: folder folder-symbolic
+folder_open: document-open document-open-folder folder-open
+create_new_folder: folder-new folder-add
+draft: document-new
+note_add: document-new-from-template
+save: document-save document-save-symbolic
+save_as: document-save-as document-save-as-template
+save_alt: document-export document-save-all
+input: document-import
+description: document-preview text-plain document-open-recent-doc
+history: document-open-recent view-history appointment-soon preferences-system-recent
+print: document-print printer preferences-devices-printer document-print-direct
+print_connect: document-print-preview
+info: documentinfo document-properties help-about dialog-information help-hint info hwinfo ktip kinfocenter
+help: help-contents help-contextual help-whatsthis dialog-question
+warning: dialog-warning emblem-warning data-warning
+error: dialog-error emblem-error data-error emblem-important
+bug_report: tools-report-bug
+translate: preferences-desktop-locale-language
+send: document-send mail-send
+share: document-share emblem-shared emblem-shared-symbolic
+lock: object-locked system-lock-screen lock emblem-locked document-encrypt preferences-desktop-user-password password-copy
+lock_open: object-unlocked unlock document-decrypt
+logout: system-log-out application-exit
+login: preferences-system-login
+switch_account: system-switch-user system-users
+power_settings_new: system-shutdown
+restart_alt: system-reboot
+bedtime: system-suspend
+downloading_: none
+ac_unit: system-suspend-hibernate system-hibernate
+refresh: view-refresh reload
+progress_activity: process-working
+stop: media-playback-stop
+play_arrow: media-playback-start system-run
+pause: media-playback-pause
+skip_next: media-skip-forward
+skip_previous: media-skip-backward
+fast_forward: media-seek-forward
+fast_rewind: media-seek-backward
+fiber_manual_record: media-record
+repeat: media-playlist-repeat media-repeat-all media-playlist-repeat-amarok
+repeat_one: media-playlist-repeat-song media-repeat-single
+shuffle: media-playlist-shuffle
+arrow_right_alt: media-playlist-normal media-repeat-none
+queue_music: view-media-playlist
+volume_up: audio-volume-high audio-on preferences-desktop-sound audio-volume-overamplified player-volume audio-ready
+volume_down: audio-volume-medium
+volume_mute: audio-volume-low
+volume_off: audio-volume-muted audio-off player-volume-muted
+mic: audio-input-microphone microphone-sensitivity-high mic-on audio-input-microphone-high microphone-sensitivity-medium microphone-sensitivity-low
+mic_off: microphone-sensitivity-muted mic-off audio-input-microphone-muted
+headphones: audio-headphones
+headset_mic: audio-headset
+speaker: audio-speakers audio-card
+photo_camera: camera-photo camera-web webcamoid
+videocam: camera-video camera-on
+videocam_off: camera-off
+notifications: notifications notification-active notification-inactive notification-progress-active notification-progress-inactive preferences-desktop-notification-bell preferences-desktop-notification notification
+notifications_off: notifications-disabled notification-disabled
+notifications_active: notification-new
+lan: network-wired network-wired-activated network-wired-activated-locked network-workgroup preferences-system-network
+cloud: folder-cloud cloudstatus preferences-online-accounts applications-internet-cloud
+wifi: network-wireless network-wireless-on network-wireless-connected-100 network-wireless-signal-excellent network-wireless-100 network-wireless-100-locked
+network_wifi_3_bar: network-wireless-80 network-wireless-connected-75 network-wireless-signal-good network-wireless-80-locked network-wireless-60 network-wireless-60-locked
+network_wifi_2_bar: network-wireless-40 network-wireless-connected-50 network-wireless-signal-ok network-wireless-40-locked
+network_wifi_1_bar: network-wireless-20 network-wireless-connected-25 network-wireless-signal-weak network-wireless-20-locked
+signal_wifi_0_bar: network-wireless-0 network-wireless-connected-00 network-wireless-signal-none
+wifi_off: network-wireless-off network-wireless-disconnected network-unavailable network-disconnect
+wifi_tethering: network-wireless-hotspot
+airplanemode_active: network-flightmode-on
+airplanemode_inactive: network-flightmode-off
+vpn_key: network-vpn password-show-off dialog-password
+dns: preferences-system-network-proxy network-server network-server-database server-database
+settings_ethernet: preferences-system-network-connection
+cast: preferences-system-network-remote krdc krfb
+signal_cellular_alt: network-mobile network-mobile-100 network-mobile-available
+bluetooth: network-bluetooth bluetooth preferences-system-bluetooth network-bluetooth-activated
+bluetooth_disabled: network-bluetooth-inactive
+link_off: network-disconnect
+power: network-connect
+upload: vcs-push cloud-upload go-up-skip
+download: download folder-download folder-downloads edit-download cloud-download update-low
+system_update_alt: system-software-update update-none system-upgrade
+update: update-high update-medium
+deployed_code: package package-x-generic plasmadiscover system-software-install
+light_mode: brightness-high redshift-status-day weather-clear video-display-brightness brightness-low redshift-status-off high-brightness low-brightness
+dark_mode: redshift-status-on weather-clear-night lighttable
+contrast: contrast adjustcontrast
+desktop_windows: computer video-display monitor user-desktop preferences-desktop-display preferences-desktop-display-randr desktop
+laptop: computer-laptop
+view_module: view-list-icons
+grid_view: view-grid applications-all
+view_list: view-list-details view-list-text view-list-tree
+table_rows: view-list-compact
+account_tree: view-list-hierarchy
+view_column: view-file-columns view-split-left-right view-column
+splitscreen_right: view-split-right
+splitscreen_bottom: view-split-top-bottom view-split-bottom
+splitscreen_left: view-split-left
+splitscreen_top: view-split-top
+visibility: view-visible hint view-hidden-show password-show-on
+visibility_off: view-hidden
+preview: view-preview
+left_panel_open: sidebar-expand-left sidebar-expand
+left_panel_close: sidebar-collapse-left sidebar-collapse view-sidetree
+right_panel_open: sidebar-expand-right
+right_panel_close: sidebar-collapse-right
+sort: view-sort view-sort-ascending view-sort-ascending-name sort-name
+filter_alt: view-filter filter
+category: view-categories view-group
+fullscreen: view-fullscreen window-fullscreen
+fullscreen_exit: view-restore window-restore-fullscreen
+zoom_in: zoom-in
+zoom_out: zoom-out
+search_insights: zoom-original
+fit_screen: zoom-fit-best zoom-fit-page
+fit_width: zoom-fit-width
+fit_page_height: zoom-fit-height
+calendar_month: view-calendar view-calendar-month office-calendar appointment-new
+calendar_view_week: view-calendar-week
+calendar_today: view-calendar-day go-jump-today
+event: view-calendar-upcoming-events view-calendar-list
+schedule: preferences-system-time clock player-time chronometer
+timer: chronometer-start
+bookmark: bookmarks bookmark-new bookmark-add folder-bookmark
+bookmark_remove: bookmark-remove
+star: rating starred emblem-favorite favorite
+kid_star_: none
+star_border_: none
+push_pin: window-pin pin window-unpin-pin
+keep_off: window-unpin
+open_in_new: window-new window-duplicate
+minimize: window-minimize
+crop_square: window-maximize
+filter_none: window-restore
+key_visualizer_: none
+place: mark-location gps location folder-location
+map: map-globe
+language: globe internet-services applications-internet internet-web-browser
+terminal: utilities-terminal dialog-scripts
+code: code-context code-class text-x-script applications-development
+monitoring: utilities-system-monitor office-chart-line view-statistics
+bar_chart: office-chart-bar
+memory: cpu
+memory_alt: memory
+hard_drive: drive-harddisk drive-harddisk-root preferences-system-disks
+album: media-optical drive-optical
+usb: drive-removable-media drive-removable-media-usb device-notifier drive-removable-media-usb-pendrive
+eject: media-eject
+sd_card: media-flash media-flash-sd-mmc
+mouse: input-mouse preferences-desktop-mouse
+touchpad_mouse: input-touchpad input-touchpad-on input-touchpad-off preferences-desktop-touchpad
+touch_app: input-touchscreen preferences-desktop-touchscreen
+draw: input-tablet preferences-desktop-tablet draw-brush
+sports_esports: input-gamepad preferences-desktop-gaming applications-games input-gaming
+smartphone: smartphone smartphone-symbolic kdeconnect phone
+rotate_right: object-rotate-right transform-rotate
+rotate_left: object-rotate-left
+flip: object-flip-horizontal
+swap_vert: object-flip-vertical
+crop: transform-crop transform-crop-and-resize
+aspect_ratio: transform-scale image-resize-symbolic
+palette: color-management preferences-desktop-color color-fill color-gradient preferences-desktop-theme
+colorize: color-picker
+image: view-preview-image image-x-generic folder-pictures applications-graphics edit-image
+wallpaper: preferences-desktop-wallpaper
+movie: video-x-generic folder-videos applications-multimedia
+music_note: audio-x-generic folder-music emblem-music preferences-desktop-multimedia
+article: folder-documents x-office-document
+slideshow: view-presentation
+text_fields: draw-text preferences-desktop-font insert-text
+font_download: preferences-desktop-font-installer
+format_bold: format-text-bold
+format_italic: format-text-italic
+format_underlined: format-text-underline
+strikethrough_s: format-text-strikethrough
+format_align_left: format-justify-left
+format_align_center: format-justify-center
+format_align_right: format-justify-right
+north_east: draw-arrow
+rectangle: draw-rectangle draw-polygon
+circle: draw-ellipse draw-circle
+horizontal_rule: draw-line
+ink_highlighter: draw-highlight
+ink_eraser: draw-eraser
+blur_on: blurfx preferences-desktop-effects
+counter_1: draw-number
+label: tag tag-new folder-tag tag-edit
+person: user-identity user preferences-desktop-user im-user user-available
+group: preferences-system-users user-group-new
+person_add: list-add-user contact-new
+person_remove: list-remove-user
+accessibility_new: preferences-desktop-accessibility
+hotel_class_: none
+workspaces: preferences-desktop-activities activities
+animation: preferences-desktop-animations
+file_present: preferences-desktop-baloo
+arrow_selector_tool: preferences-desktop-cursors
+apps: preferences-desktop-default-applications
+rate_review: preferences-desktop-feedback
+file_open: preferences-desktop-filetype-association
+interests: preferences-desktop-icons
+public: preferences-desktop-locale
+cable: preferences-desktop-peripherals
+layers: preferences-desktop-plasma-theme
+brush: preferences-desktop-theme-applications
+dashboard_customize: preferences-desktop-theme-global
+web_asset: preferences-desktop-theme-windowdecorations window
+bolt: preferences-desktop-thunderbolt preferences-system-power-management
+view_carousel: preferences-desktop-virtual virtual-desktops
+shield: preferences-security security-high
+local_fire_department: preferences-security-firewall
+health_metrics: preferences-smart-status smart-status
+settings_applications: preferences-system-session-services
+hourglass_top: preferences-system-splash
+swap_horiz: preferences-system-tabbox
+select_window: preferences-system-windows preferences-system-windows-move
+tactic: preferences-system-windows-actions preferences-system-windows-script
+grid_goldenratio: preferences-system-windows-behavior
+desktop_mac_: none
+backup: kup
+battery_full: battery battery-100 battery-full
+battery_charging_full: battery-100-charging battery-profile-performance-charging
+speed: speedometer battery-profile-performance power-profile-performance-symbolic
+eco: battery-profile-powersave power-profile-power-saver-symbolic
+balance: power-profile-balanced-symbolic
+extension: preferences-plugin plugins application-x-plasma
+widgets: plasma view-dashboard preferences-desktop-plasma
+downloading: emblem-downloads
+drag_indicator: handle-sort
+drag_pan: transform-move transform-browse
+unfold_more: expand-all
+unfold_less: collapse-all
+screenshot_region: spectacle-symbolic select-rectangular ksnip
+screenshot_monitor: view-screenshot
+qr_code: view-barcode view-barcode-qr
+mail: mail-message mail-unread internet-mail
+chat: im-message-new dialog-messages
+emoji_emotions: smiley smiley-shape preferences-desktop-emoticons face-smile
+archive: archive-insert folder-zip
+unarchive: archive-extract
+inventory_2: archive-insert-directory
+swap_calls: exchange-positions
+compare_arrows: document-swap
+house: applications-utilities
+build: applications-system
+science: applications-science
+school: applications-education
+business_center: applications-office
+thermostat: temperature-normal sensors-temperature
+partly_cloudy_day: weather-few-clouds weather-clouds weather-none-available
+sort_by_alpha: view-sort-descending view-sort-descending-name view-choose
+tab_close: document-close tab-close-other view-close
+tab_duplicate: tab-duplicate tab-new-background edit-duplicate document-duplicate
+tab_move: tab-detach
+pan_tool: hand followmouse
+vertical_split: view-dual view-left-new view-right-new swap-panels
+close_fullscreen: view-left-close view-right-close
+list_alt: view-process-all view-process-own view-process-system view-process-users contents
+account_tree: view-process-tree view-process-all-tree
+auto_stories: view-pages-facing-first-centered view-readermode
+menu_book: view-pages-overview documentation help-keybord-shortcuts
+note_stack: view-pages-continuous view-pages-single page-simple document-multiple
+verified: document-sign view-certificate view-certificate-sign approved
+encrypted: document-edit-encrypt document-encrypted
+keyboard_hide: input-keyboard-virtual-hide
+keyboard: input-keyboard-virtual-show
+vertical_align_top: window-keep-above layer-raise
+vertical_align_bottom: window-keep-below layer-lower
+unfold_less: window-shade
+unfold_more: window-unshade
+arrow_forward: window-next
+arrow_back: window-previous
+delete: delete edit-delete-symbolic tag-delete entry-delete delete-comment
+edit: edit entry-edit bookmark-edit tag-properties edittext editimage
+content_copy: username-copy copy-coordinates edit-clone
+view_sidebar: preview fileview-preview view-list-info
+table: table insert-table view-form view-form-table
+layers: dialog-layers layer-visible-on
+fullscreen: zoom-fit-selection zoom-select zoom-all
+search: zoom zoom-pixels file-zoom-in edit-find-project filegrep
+undo: document-revert start-over
+image: photo insert-image image-missing viewimage
+folder_open: document-open-remote project-open folder-open-recent
+folder_zip: archive
+save: document-save-ocal
+download: get-hot-new-stuff download-later
+favorite: help-donate donate love
+feedback: help-feedback tools-report-bug-feedback
+trending_up: view-media-visualization
+sync: folder-sync document-replace repeat dirsync system-software-update-sync
+build: tools run-build tools-wizard
+grid_on: show-grid grid-rectangular
+menu: show-menu
+restaurant: food food-symbolic
+pets: animal
+flag: flag-symbolic
+directions_car: activities-car
+emoji_objects: objects-symbolic
+error: error offline
+check: task-complete gtk-ok gtk-apply gtk-yes answer-correct
+close: gtk-close gtk-cancel gtk-no
+person: user-properties identity actor
+group: user-others social group-edit
+warning: exception
+spellcheck: tools-check-spelling
+select_check_box: checkbox
+circle_notifications: new-audio-alarm
+wallet: wallet-open wallet-closed

@@ -1,0 +1,353 @@
+:root {
+    --corner-radius: 14px;
+    --scrollbar-size: 8px;
+    --menu-item-width: 190px;
+    --text-field-width: 220px;
+    --button-default-size: 38px;
+    --button-padding: 4px;
+    --button-spacing: 8px;
+    --popup-shadow-size: 24px;
+
+    --accent: #b0aeff;
+    --accent-press: #9d9bf0;
+    --on-accent: #17153d;
+    --surface-1: #0f0f0f;
+    --surface-2: #181818;
+    --surface-3: #242424;
+    --surface-4: #303030;
+    --surface-5: #3d3d3d;
+    --selected: #34324f;
+    --on-selected: #dddcff;
+    --text-1: #f3f3f3;
+    --text-2: #b9b9b9;
+    --text-3: #8c8c8c;
+    --hover: rgba(255, 255, 255, 0.07);
+    --press: rgba(255, 255, 255, 0.13);
+    --none: 0px solid transparent;
+    --ring: 2px solid #b0aeff;
+
+    --window-border-color: transparent;
+    --window-active-border-color: transparent;
+    --window-inactive-border-color: transparent;
+    --view-border-color: transparent;
+    --header-active-border-color: transparent;
+    --header-inactive-border-color: transparent;
+    --header-border-color: transparent;
+    --button-active-border-color: transparent;
+    --button-active-header-border-color: transparent;
+    --bar-active-border-color: transparent;
+    --card-border-color: transparent;
+    --tooltip-border-color: transparent;
+    --button-shadow: 0px 0px 0px 0px transparent;
+    --highlight-hover-color: rgba(255, 255, 255, 0.07);
+    --focus-color: rgba(255, 255, 255, 0.07);
+    --combobox-popup-background-color: #242424;
+}
+
+button,
+combobox,
+roundbutton,
+delaybutton,
+toolbutton.raised {
+    border: var(--none);
+    border-radius: 19px;
+    background-color: var(--surface-3);
+    padding: 14px 4px;
+    box-shadow: none;
+
+    &:hovered { background-color: var(--surface-4); border: var(--none); }
+    &:pressed { background-color: var(--surface-5); border: var(--none); border-radius: 12px; }
+    &:checked { background-color: var(--accent); color: var(--on-accent); icon-color: var(--on-accent); border: var(--none); }
+    &:visual-focus { outline: var(--ring); border: var(--none); }
+    &:disabled { background-color: var(--surface-2); color: #8c8c8c; border: var(--none); }
+    &.menu-open { border: var(--none); }
+    &.menu-open > indicator { border: var(--none); background-color: transparent; }
+    &.with-menu-button > indicator { border-left: var(--none); }
+    &[display="icon-only"] { padding: 4px; }
+}
+
+button.default {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    icon-color: var(--on-accent);
+
+    &:hovered { background-color: #c1bfff; }
+    &:pressed { background-color: var(--accent-press); }
+    &:disabled { background-color: var(--surface-2); color: #8c8c8c; }
+}
+
+toolbutton,
+button.flat,
+combobox.flat,
+roundbutton.flat {
+    border: var(--none);
+    border-radius: 17px;
+    background-color: transparent;
+
+    &:hovered { border: var(--none); background-color: var(--hover); }
+    &:visual-focus { border: var(--none); outline: var(--ring); }
+    &:pressed { border: var(--none); background-color: var(--press); }
+    &:checked { border: var(--none); background-color: var(--selected); color: var(--on-selected); }
+    &:disabled { border: var(--none); background-color: transparent; }
+    &.with-menu-button > indicator { border-left: var(--none); }
+
+    toolbar.header &:checked,
+    applicationheader &:checked { background-color: var(--selected); }
+}
+
+toolbutton {
+    width: 34px;
+    height: 34px;
+    icon-size: 20px;
+    padding: 7px 6px;
+}
+
+combobox {
+    border-radius: 14px;
+    padding: 14px 4px;
+
+    &.editable,
+    &.flat.editable {
+        background-color: var(--surface-3);
+        border: var(--none);
+        &:hovered, &:pressed { border: var(--none); }
+        &:visual-focus { border: var(--none); outline: var(--ring); }
+    }
+}
+
+popup.combobox {
+    padding: 6px;
+    border-radius: 18px;
+    itemviewitem:highlight,
+    itemdelegate:highlight { background-color: var(--selected); border: var(--none); color: var(--on-selected); }
+}
+
+toolseparator { background-color: transparent; }
+
+checkbox, checkdelegate, menuitem, radiobutton, radiodelegate {
+    & > indicator {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background-color: transparent;
+        border: 2px solid var(--text-3);
+    }
+    &:hovered > indicator { border-color: var(--text-1); }
+    &:checked > indicator { background-color: var(--accent); border: 2px solid var(--accent); }
+    &:visual-focus > indicator { outline: 2px solid var(--on-selected); }
+    &:disabled > indicator { background-color: transparent; border: 2px solid #4a4a4a; }
+    &:checked:disabled > indicator { background-color: #4a4a4a; border: 2px solid #4a4a4a; }
+}
+
+checkbox, radiobutton, switch { spacing: 10px; height: 28px; }
+
+checkbox, checkdelegate, menuitem {
+    &:checked > indicator { background-image: url("../images/check.svg") mask var(--on-accent); }
+    &.indeterminate > indicator { background-color: var(--accent); border: 2px solid var(--accent); background-image: url("../images/dash.svg") mask var(--on-accent); }
+}
+
+radiobutton, radiodelegate, menuitem.exclusive {
+    & > indicator { border-radius: 10px; }
+    &:checked > indicator { background-color: transparent; border: 2px solid var(--accent); background-image: url("../images/dot.svg") mask var(--accent); }
+}
+
+switch, switchdelegate {
+    & > indicator {
+        width: 44px;
+        height: 26px;
+        border-radius: 13px;
+        background-color: var(--surface-4);
+        border: var(--none);
+        & > handle { width: 26px; height: 26px; border-radius: 13px; background-color: var(--text-3); border: 5px solid var(--surface-4); }
+    }
+    &:hovered > indicator { border: var(--none); & > handle { background-color: var(--text-2); border: 5px solid var(--surface-4); } }
+    &:checked > indicator { background-color: var(--accent); border: var(--none); & > handle { background-color: var(--on-accent); border: 3px solid var(--accent); } }
+    &:disabled > indicator { background-color: var(--surface-3); border: var(--none); & > handle { background-color: #5a5a5a; border: 5px solid var(--surface-3); } }
+}
+
+textfield, textarea, spinbox, searchfield {
+    height: 38px;
+    border: var(--none);
+    border-radius: 14px;
+    background-color: var(--surface-3);
+    padding: 14px 4px;
+    &:hovered { border: var(--none); background-color: #2a2a2a; }
+    &:active-focus { border: var(--ring); }
+    &:visual-focus { border: var(--ring); }
+    &:disabled { border: var(--none); background-color: var(--surface-2); }
+}
+
+searchfield { border-radius: 19px; }
+
+spinbox > indicator {
+    border-radius: 10px;
+    &.decrease { border-right: var(--none); &:hovered, &:pressed { border: var(--none); background-color: var(--press); border-radius: 10px; } }
+    &.increase { border-left: var(--none); &:hovered, &:pressed { border: var(--none); background-color: var(--press); border-radius: 10px; } }
+}
+
+menu, popup {
+    border-radius: 20px;
+    border: var(--none);
+    background-color: var(--surface-2);
+    box-shadow: 0px 6px 24px 0px rgba(0, 0, 0, 0.55);
+}
+
+menu { padding: 7px; }
+
+menuitem {
+    height: 36px;
+    padding: 12px 8px;
+    spacing: 12px;
+    border-radius: 13px;
+    &:hovered, &.with-submenu:highlighted { background-color: var(--surface-4); border: var(--none); }
+    &:pressed, &.with-submenu:pressed { background-color: var(--surface-5); color: var(--text-1); border: var(--none); }
+}
+
+menuseparator { height: 9px; background-color: transparent; inset: 0px; }
+
+menubaritem {
+    border-radius: 12px;
+    padding: 10px 6px;
+    &:hovered, &:highlighted { background-color: var(--hover); border: var(--none); }
+    &:pressed { background-color: var(--selected); color: var(--on-selected); }
+}
+
+dialog { border-radius: 24px; border: var(--none); background-color: var(--surface-1); padding: 16px; }
+
+tooltip { background-color: var(--surface-4); border: var(--none); border-radius: 12px; padding: 12px 7px; }
+
+itemdelegate, checkdelegate, radiodelegate, switchdelegate, swipedelegate, itemviewitem {
+    border: var(--none);
+    border-radius: 16px;
+    &:hovered { border: var(--none); background-color: var(--hover); }
+    &:active-focus { border: var(--none); background-color: var(--hover); }
+    &:pressed, &:highlighted { border: var(--none); background-color: var(--selected); color: var(--on-selected); }
+    &.alternating-colors { background-color: transparent; }
+    &.inside-list.hover-enabled { &:hovered, &:active-focus, &:pressed, &:highlighted { border-radius: 16px; } }
+}
+
+itemviewitem {
+    height: 32px;
+    inset: 2px 1px;
+    padding: 10px 5px;
+    border-radius: 12px;
+    &[position="beginning"] { border: var(--none); border-radius: 12px; border-top-right-radius: 0px; border-bottom-right-radius: 0px; }
+    &[position="middle"] { border: var(--none); border-radius: 0px; }
+    &[position="end"] { border: var(--none); border-radius: 12px; border-top-left-radius: 0px; border-bottom-left-radius: 0px; }
+}
+
+graphicsview itemviewitem:highlighted { background-color: var(--selected); border: var(--none); }
+graphicsview focusframe { border: var(--none); &:highlighted { border: var(--none); } }
+
+treeviewdelegate, tableviewdelegate {
+    background-color: transparent;
+    &.alternating-colors { background-color: transparent; }
+    &:hovered, &:active-focus { border: var(--none); background-color: var(--hover); }
+    &:highlighted, &.selected { border: var(--none); background-color: var(--selected); color: var(--on-selected); }
+}
+
+headerviewdelegate {
+    border: var(--none);
+    border-bottom: var(--none);
+    border-right: var(--none);
+    background-color: var(--surface-2);
+    color: var(--text-2);
+    text-alignment: content start center 1;
+    &:hovered { background-color: var(--surface-3); }
+}
+
+scrollareacorner { background-color: transparent; }
+splitter { background-color: transparent; }
+
+tabbar {
+    height: 36px;
+    spacing: 4px;
+    &[direction="top"], &[direction="bottom"], &[direction="left"], &[direction="right"] { border: var(--none); }
+}
+
+tabbutton {
+    height: 34px;
+    padding: 14px 7px;
+    inset: 2px;
+    border: var(--none);
+    border-radius: 14px;
+    background-color: var(--surface-3);
+    color: var(--text-2);
+
+    &[direction="top"], &[direction="bottom"], &[direction="left"], &[direction="right"] {
+        border: var(--none);
+        border-radius: 14px;
+        &.first, &.last { border-radius: 14px; }
+    }
+    &:hovered, &:pressed { background-color: var(--surface-4); color: var(--text-1); }
+    &:checked, &:highlighted {
+        border: var(--none);
+        background-color: var(--selected);
+        color: var(--on-selected);
+        &[direction="top"], &[direction="bottom"], &[direction="left"], &[direction="right"] { border: var(--none); border-radius: 14px; }
+    }
+}
+
+tabwidget { border: var(--none); border-radius: 18px; background-color: var(--surface-2); }
+
+toolbar { padding: 8px 6px; }
+
+frame, listview, treeview, tableview, columnview, scrollview {
+    border: var(--none);
+    &:visual-focus { border: var(--none); }
+    &[shape="panel"], &[shape="box"] { border: var(--none); border-radius: 18px; background-color: var(--surface-2); }
+    &[shape="vertical-line"], &[shape="horizontal-line"] { background-color: transparent; }
+    &.left-edge, &.right-edge, &.top-edge, &.bottom-edge { border: var(--none); }
+}
+
+scrollview.framed-background { border: var(--none); border-radius: 18px; background-color: var(--surface-2); }
+
+groupbox { border: var(--none); border-radius: 18px; background-color: var(--surface-2); padding: 10px; }
+framemenu, framewindow { border: var(--none); }
+
+card { border: var(--none); border-radius: 22px; box-shadow: none; &:hovered { background-color: #1f1f1f; } &:pressed { background-color: var(--surface-3); } }
+chip { border: var(--none); border-radius: 14px; background-color: var(--surface-3); }
+inlinemessage { border: var(--none); border-radius: 18px; padding: 8px; background-color: var(--surface-3); &[type="positive"], &[type="warning"], &[type="error"] { border: var(--none); } }
+navigationtabbutton { border: var(--none); border-radius: 20px; &:hovered, &:pressed { border: var(--none); } &:checked { background-color: var(--selected); color: var(--on-selected); border: var(--none); } }
+
+progressbar {
+    border: var(--none);
+    border-radius: 4px;
+    background-color: var(--surface-4);
+    &.horizontal { height: 8px; }
+    &.vertical { width: 8px; }
+    & > track, & > chunk { border: var(--none); border-radius: 4px; background-color: #a3a3a3; }
+}
+
+slider, rangeslider {
+    border: var(--none);
+    border-radius: 9px;
+    background-color: var(--selected);
+    & > fill { border: var(--none); border-radius: 9px; background-color: var(--accent); }
+    &.horizontal { height: 18px; & > handle { width: 10px; height: 32px; } }
+    &.vertical { width: 18px; & > handle { width: 32px; height: 10px; } }
+    & > handle { border: 3px solid var(--surface-1); border-radius: 5px; background-color: var(--accent); }
+    & > tickmark, & > tickmark.active { background-color: var(--surface-5); }
+    &:disabled { border: var(--none); background-color: var(--surface-3); & > fill { border: var(--none); background-color: var(--surface-5); } & > handle { border: 3px solid var(--surface-1); background-color: #8c8c8c; } }
+}
+
+slider:pressed > handle, slider:visual-focus > handle, rangeslider > handle:pressed, rangeslider > handle:active-focus {
+    border: 3px solid var(--surface-1);
+    background-color: #c1bfff;
+    outline: var(--ring);
+}
+
+scrollbar {
+    width: 8px;
+    height: 8px;
+    padding: 0px;
+    &.horizontal { border-top: var(--none); }
+    &.vertical { border-left: var(--none); }
+    & > handle { border: var(--none); border-radius: 3px; background-color: #4a4a4a; &:hovered, &:pressed { border: var(--none); background-color: #7a7a7a; } }
+    &.noninteractive { border: var(--none); & > handle { border: var(--none); background-color: #4a4a4a; } }
+}
+
+rubberband, selectionrectangle { border: 1px solid var(--accent); border-radius: 10px; background-color: rgba(176, 174, 255, 0.16); }
+
+monthgrid, dayofweekrow, weeknumbercolumn { border: var(--none); background-color: transparent; & > label { outline: var(--none); background-color: transparent; } }
+monthgrid label.today { background-color: var(--accent); color: var(--on-accent); border-radius: 16px; }

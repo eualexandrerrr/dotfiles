@@ -1,0 +1,10 @@
+{
+    "input-type": "css",
+    "input-version": 1,
+    "name": "Expressive",
+    "description": "Material 3 Expressive on pure black, built on top of Breeze (Union).",
+    "version": "1.0",
+    "license": "BSD-2-Clause",
+    "url": "https://github.com/eualexandrerrr/dotfiles",
+    "authors": ["Alexandre Rangel", "Arjen Hiemstra", "Akseli Lahtinen"]
+}

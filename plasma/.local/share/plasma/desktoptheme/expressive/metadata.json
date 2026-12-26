@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Id": "expressive",
+        "Name": "Expressive",
+        "Description": "Material 3 Expressive on black",
+        "License": "GPL-3.0-or-later",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}
