@@ -49,7 +49,7 @@ ListView {
     T.ScrollBar.vertical: ScrollMark { id: bar }
     delegate: AppItem {
         width: root.width - (bar.visible ? 12 : 0)
-        height: 56
+        height: 50
         view: root
         page: root.page
         chosen: root.chosen

@@ -180,16 +180,16 @@ FocusScope {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 20
-        spacing: 14
+        anchors.margins: 16
+        spacing: 12
 
         SearchField {
             id: search
             Layout.fillWidth: true
-            implicitHeight: 56
-            leftPadding: 54
-            rightPadding: 56
-            glyph: 24
+            implicitHeight: 44
+            leftPadding: 46
+            rightPadding: 48
+            glyph: 20
             quiet: true
             focus: true
             hint: "Aplicativos, arquivos e configurações"
@@ -260,8 +260,8 @@ FocusScope {
                     readonly property bool on: root.category === index
 
                     visible: index > 0 && model.isSeparator !== true && model.hasChildren === true
-                    implicitWidth: name.implicitWidth + 19
-                    implicitHeight: 34
+                    implicitWidth: name.implicitWidth + 20
+                    implicitHeight: 28
                     focusPolicy: Qt.TabFocus
                     Accessible.name: name.text
                     onClicked: {
@@ -270,7 +270,7 @@ FocusScope {
                         all.positionViewAtBeginning();
                     }
                     background: Rectangle {
-                        radius: chip.on ? 17 : 12
+                        radius: chip.on ? 14 : 10
                         color: chip.on ? "#34324f" : chip.hovered ? "#24ffffff" : "#14ffffff"
                         border.width: chip.visualFocus ? 2 : 0
                         border.color: "#dddcff"
@@ -278,7 +278,7 @@ FocusScope {
                     contentItem: Txt {
                         id: name
                         text: chip.index === 1 ? "Tudo" : chip.model.display ?? ""
-                        size: 14
+                        size: 13
                         font.weight: Font.Medium
                         horizontalAlignment: Text.AlignHCenter
                         color: chip.on ? "#dddcff" : "#f3f3f3"
@@ -299,7 +299,7 @@ FocusScope {
                 tall: true
                 sortable: true
                 columns: 4
-                cellHeight: Math.max(136, Math.min(172, Math.floor(height / Math.max(3, Math.ceil(count / 4)))))
+                cellHeight: Math.max(104, Math.min(124, Math.floor(height / Math.max(3, Math.ceil(count / 4)))))
                 model: root.apps.favoritesModel
             }
             ItemGrid {
@@ -307,7 +307,7 @@ FocusScope {
                 anchors.fill: parent
                 visible: root.view === all
                 page: root
-                cellHeight: 62
+                cellHeight: 54
                 model: {
                     root.stamp;
                     return root.apps.modelForRow(root.category);
@@ -435,8 +435,8 @@ FocusScope {
 
             Components.Avatar {
                 id: face
-                implicitWidth: 44
-                implicitHeight: 44
+                implicitWidth: 36
+                implicitHeight: 36
                 source: String(user.faceIconUrl)
                 name: user.fullName
             }
@@ -447,7 +447,7 @@ FocusScope {
                 font.weight: Font.DemiBold
             }
             IconButton {
-                size: 44
+                size: 36
                 symbol: "folder"
                 text: "Pasta pessoal"
                 onClicked: {
@@ -456,7 +456,7 @@ FocusScope {
                 }
             }
             IconButton {
-                size: 44
+                size: 36
                 symbol: "configure"
                 text: "Configurações do sistema"
                 onClicked: {
@@ -465,7 +465,7 @@ FocusScope {
                 }
             }
             IconButton {
-                size: 44
+                size: 36
                 symbol: "system-reboot"
                 text: "Reiniciar"
                 onClicked: {
@@ -474,7 +474,7 @@ FocusScope {
                 }
             }
             IconButton {
-                size: 44
+                size: 36
                 symbol: "system-shutdown"
                 text: "Sessão e desligar"
                 accent: root.session

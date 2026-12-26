@@ -63,10 +63,10 @@ MouseArea {
 
     Item {
         id: picture
-        width: root.tall ? 64 : 32
+        width: root.tall ? 44 : 28
         height: width
         x: root.tall ? (parent.width - width) / 2 : 14
-        y: root.tall ? (parent.height - height - 34) / 2 : (parent.height - height) / 2
+        y: root.tall ? (parent.height - height - 26) / 2 : (parent.height - height) / 2
         Kirigami.Icon {
             anchors.fill: parent
             source: root.model.decoration
@@ -77,22 +77,26 @@ MouseArea {
     Txt {
         visible: root.tall
         anchors.top: picture.bottom
-        anchors.topMargin: 12
-        x: 10
-        width: parent.width - 20
+        anchors.topMargin: 8
+        x: 6
+        width: parent.width - 12
         horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        maximumLineCount: 2
+        lineHeight: 0.95
         text: root.model.display ?? ""
-        size: 15
+        size: 14
         font.weight: Font.Medium
     }
     Column {
         visible: !root.tall
         anchors.verticalCenter: parent.verticalCenter
-        x: 60
-        width: parent.width - 60 - (enter.visible ? 74 : 14)
+        x: 54
+        width: parent.width - 54 - (enter.visible ? 74 : 14)
         Txt {
             width: parent.width
             text: root.model.display ?? ""
+            size: 14
             font.weight: Font.Medium
             color: root.chosen && root.current ? "#dddcff" : "#f3f3f3"
         }
@@ -100,7 +104,7 @@ MouseArea {
             width: parent.width
             visible: text.length > 0
             text: root.detail
-            size: 13
+            size: 12
             soft: true
         }
     }

@@ -236,6 +236,7 @@ itemviewitem {
     &[position="end"] { border: var(--none); border-radius: 12px; border-top-left-radius: 0px; border-bottom-left-radius: 0px; }
 }
 
+graphicsview itemviewitem { inset: 0px 1px 0px -2px; }
 graphicsview itemviewitem:highlighted { background-color: var(--selected); border: var(--none); }
 graphicsview focusframe { border: var(--none); &:highlighted { border: var(--none); } }
 

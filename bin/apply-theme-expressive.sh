@@ -14,6 +14,7 @@ cp -u "$DOTFILES_DIR"/vendor/google-sans-flex/* "$DATA/fonts/google-sans-flex/"
 fc-cache "$DATA/fonts" >/dev/null 2>&1
 python3 -I "$DOTFILES_DIR/bin/expressive-icons.py" "$DOTFILES_DIR/vendor/material-symbols/symbols.json" "$DATA/icons/Expressive"
 "$DOTFILES_DIR/bin/build-decoration.sh" && decoration=org.kde.expressive.frame || decoration=org.kde.breeze
+"$DOTFILES_DIR/bin/build-dolphin-plugin.sh" || true
 
 plasma-apply-colorscheme Expressive >/dev/null 2>&1
 set_key kdeglobals Colors:View BackgroundAlternate 24,24,24,0

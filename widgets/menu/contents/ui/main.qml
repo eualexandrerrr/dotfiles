@@ -147,12 +147,12 @@ PlasmoidItem {
     }
 
     fullRepresentation: MenuPage {
-        Layout.minimumWidth: 900
-        Layout.preferredWidth: 900
-        Layout.maximumWidth: 900
-        Layout.minimumHeight: 780
-        Layout.preferredHeight: 780
-        Layout.maximumHeight: 780
+        Layout.minimumWidth: 640
+        Layout.preferredWidth: 640
+        Layout.maximumWidth: 640
+        Layout.minimumHeight: 580
+        Layout.preferredHeight: 580
+        Layout.maximumHeight: 580
         apps: root.apps
         finder: root.finder
         places: root.places
