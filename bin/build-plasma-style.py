@@ -149,7 +149,7 @@ ring = (ACCENT, 1, 2)
 hover, press = ("#ffffff", 0.08), ("#ffffff", 0.15)
 
 surface("dialogs/background", 28, (PANEL, GLASS), (12, 12, 12, 12))
-surface("widgets/tooltip", 16, (RAISED, RAISED), (10, 8, 10, 8), 16, 0.45)
+surface("widgets/tooltip", 22, (PANEL, ("#0c0c0e", 0.86)), (6, 6, 6, 6), 16, 0.45)
 surface("widgets/background", 28, (PANEL, GLASS), (16, 16, 16, 16), 0)
 
 for folder in ("", "translucent/", "solid/", "opaque/"):
@@ -206,7 +206,8 @@ sheet.frame("", 16, CARD, (4, 4, 4, 4))
 sheet.save("widgets/toolbar")
 
 sheet = Sheet()
-looks = {"normal": ("#ffffff", 0.0), "minimized": ("#ffffff", 0.0), "hover": ("#ffffff", 0.09), "focus": ("#ffffff", 0.14),
+looks = {"normal": ("#ffffff", 0.0), "minimized": ("#ffffff", 0.0), "hover": ("#ffffff", 0.0), "focus": (SELECTED, 0.9),
+         "focus-hover": (SELECTED, 0.9),
          "attention": ("#8f1420", 0.85), "progress": ("#b0aeff", 0.3)}
 for side in ("", "north-", "south-", "east-", "west-"):
     for state, fill in looks.items():

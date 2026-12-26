@@ -18,7 +18,8 @@ stock() {
 }
 
 [[ -f $SO ]] || stock "plugin da barra nao encontrado"
-stamp="$(cat "$SO" "$HERE/dump-plasma-applet.cpp" "$SELF" | sha256sum | cut -d' ' -f1)"
+CARD="$HERE/../widgets/taskbar/ToolTipInstance.qml"
+stamp="$(cat "$SO" "$HERE/dump-plasma-applet.cpp" "$CARD" "$SELF" | sha256sum | cut -d' ' -f1)"
 [[ ${1:-} != --force && -f $STAMP && -L $PLUGIN && "$(<"$STAMP")" == "$stamp" ]] && exit 0
 
 work="$(mktemp -d)"
@@ -51,14 +52,15 @@ def patch(name, pairs):
 
 
 patch("ToolTipDelegate.qml", [
-    (f"tooltipInstanceMaximumWidth: {unit} * 16", f"tooltipInstanceMaximumWidth: {unit} * 11"),
+    (f"tooltipInstanceMaximumWidth: {unit} * 16", f"tooltipInstanceMaximumWidth: {unit} * 12"),
     ("asynchronous: true", "asynchronous: false"),
     (f"spacing: Plasmoid.configuration.showToolTips ? {unit} : 0", "spacing: 0"),
+    ("groupToolTipListView.currentItem?.implicitHeight ?? toolTipDelegate.tooltipInstanceMaximumWidth",
+     "Math.max(groupToolTipListView.currentItem?.implicitHeight ?? 0, groupToolTipListView.contentItem.childrenRect.height)"),
     (f"(toolTipDelegate.tooltipInstanceMaximumWidth + {unit}) - {unit}", "toolTipDelegate.tooltipInstanceMaximumWidth"),
 ])
-patch("ToolTipInstance.qml", [
-    (f"Layout.preferredHeight: {unit} * 8", f"Layout.preferredHeight: {unit} * 6"),
-    ("asynchronous: true", "asynchronous: false"),
+patch("Task.qml", [
+    ("            active: task.highlighted\n", "            active: false\n            scale: task.highlighted ? 1.14 : 1\n\n            Behavior on scale {\n                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }\n            }\n"),
 ])
 patch("TaskBadgeOverlay.qml", [
     ("        id: badgeRect\n", '        id: badgeRect\n\n        customColor: "#b01c2b"\n        customTextColor: "#ffffff"\n        background: Rectangle {\n            radius: height / 2\n            color: badgeRect.customColor\n        }\n        contentItem: Text {\n            text: badgeRect.text\n            color: badgeRect.customTextColor\n            font: badgeRect.font\n            renderType: Text.NativeRendering\n            horizontalAlignment: Text.AlignHCenter\n            verticalAlignment: Text.AlignVCenter\n        }\n        implicitWidth: Math.max(implicitHeight, implicitContentWidth + (text.length > 1 ? 6 : 0))\n        implicitHeight: font.pixelSize + 4\n'),
@@ -83,6 +85,7 @@ PY
 new="$work/package"
 mkdir -p "$new/contents/config" "$new/contents/ui"
 cp -r "$src/." "$new/contents/ui/"
+cp "$CARD" "$new/contents/ui/ToolTipInstance.qml"
 rm -f "$new/contents/ui/qmldir"
 cp "$src/main.xml" "$new/contents/config/main.xml"
 cp "$src/config.qml" "$new/contents/config/config.qml"
