@@ -170,6 +170,8 @@ Icons and cursor come from their own upstream sources:
 - [Windows 11 Tail Cursor Concept](https://www.deviantart.com/jepricreations/art/Windows-11-Free-Tail-Cursor-Concept-962242647)
   (light, free version) by [jepriCreations](https://www.deviantart.com/jepricreations), agreement in
   `vendor/w11-tail-cursor/`. `bin/build-w11-tail-cursor.py` converts it to the Linux cursor format.
+- [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft, MIT, in
+  `vendor/fluent-ui-icons/`. `bin/apply-tray.sh` uses them, smaller, in the system tray.
 - [Fluent cursors](https://github.com/vinceliuice/Fluent-icon-theme/tree/master/cursors)
   (`Fluent-dark-cursors`, alternative, prebuilt files at commit `c8a244f`) by
   [vinceliuice](https://github.com/vinceliuice), GPLv3, license in `vendor/fluent-cursors/`.

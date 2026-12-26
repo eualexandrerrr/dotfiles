@@ -143,6 +143,11 @@ etapa_chrome() {
     if [[ -f $extensoes ]]; then
         sudo rm -f "$extensoes" && ok "politica de extensoes removida (h264ify nao e mais forcado)"
     fi
+
+    local rice="$HOME/Apps/desktop/RiceExtension/scripts/instala-linux.sh"
+    if [[ -x $rice ]]; then
+        "$rice" && ok "RiceExtension instalada no Chrome" || falha "RiceExtension nao instalada (falta npm run build?)"
+    fi
 }
 
 # Extensao que nao existe no Open VSX: baixa o .vsix do marketplace da Microsoft (uso pessoal)
@@ -515,6 +520,10 @@ etapa_painel() {
         && ok "previa das janelas menor, mais junta e sem espera" \
         || falha "nao consegui ajustar a previa das janelas"
 
+    "$DOTFILES_DIR/bin/apply-tray.sh" --force \
+        && ok "bandeja com icones menores do Fluent, sem o player de midia" \
+        || falha "nao consegui ajustar a bandeja"
+
     if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file plasmarc --group PlasmaToolTips --key Delay 1 \
             && ok "preview ao passar o mouse sem atraso" \
@@ -549,6 +558,7 @@ etapa_carteira() {
 etapa_tema() {
     log "tema no tom do Windows 11"
     bash "$DOTFILES_DIR/bin/win11-icons.sh" || falha "icones do Windows 11 nao baixados"
+    "$DOTFILES_DIR/bin/apply-tray.sh" --force || falha "icones da bandeja nao entraram"
     "$DOTFILES_DIR/bin/apply-theme-win11os-dark.sh" \
         && ok "cores, decoracao, icones, cursor, GTK, splash e painel opaco" \
         || falha "nao consegui aplicar o tema"

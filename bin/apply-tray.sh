@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+ID=org.kde.plasma.systemtray
+SO=/usr/lib/qt6/plugins/plasma/applets/$ID.so
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+PACKAGE="$DATA/plasma/plasmoids/$ID"
+THEME="$DATA/icons/Win11-dark"
+SELF="$(readlink -f "$0")"
+HERE="$(dirname "$SELF")"
+ICONS="$(dirname "$HERE")/vendor/fluent-ui-icons"
+
+icon() {
+    local source="$ICONS/$1_16_regular.svg" name dir
+    shift
+    for name in "$@"; do
+        for dir in "$THEME"/{status,devices,actions,apps}/{16,22,24,32,symbolic}; do
+            [[ -e $dir/$name.svg || -L $dir/$name.svg ]] && rm -f "$dir/$name.svg"
+        done
+        sed -e 's|\(<svg[^>]*>\)|\1<style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#ffffff}</style>|' \
+            -e 's|<path |<path class="ColorScheme-Text" fill="currentColor" |g' \
+            "$source" > "$THEME/status/symbolic/$name.svg"
+    done
+}
+
+if [[ -d $THEME/status/symbolic ]]; then
+    icon alert notification-inactive-symbolic notification-active-symbolic notification-progress-inactive-symbolic
+    icon alert_snooze notifications-disabled-symbolic
+    icon clipboard klipper-symbolic
+    icon play_circle media-playback-playing-symbolic
+    icon pause_circle media-playback-paused-symbolic
+    icon record_stop media-playback-stopped-symbolic
+    icon brightness_high brightness-high-symbolic redshift-status-off-symbolic
+    icon weather_sunny redshift-status-day-symbolic
+    icon weather_moon redshift-status-on-symbolic
+    icon usb device-notifier-symbolic drive-removable-media-symbolic drive-removable-media-usb-symbolic \
+        drive-removable-media-usb-pendrive-symbolic
+    icon desktop network-wired-symbolic network-wired-activated-symbolic network-wired-activated-locked-symbolic
+    icon globe_error network-wired-activated-limited-symbolic network-wired-error-symbolic network-wired-no-route-symbolic
+    icon globe_off network-wired-disconnected-symbolic network-wired-unavailable-symbolic \
+        network-wired-available-symbolic network-wired-offline-symbolic
+    icon speaker_2 audio-volume-high-symbolic
+    icon speaker_1 audio-volume-medium-symbolic
+    icon speaker_0 audio-volume-low-symbolic
+    icon speaker_mute audio-volume-muted-symbolic
+    icon chevron_up tray-chevron-up-symbolic
+    icon chevron_down tray-chevron-down-symbolic
+    printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#ffffff}</style><path class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-linecap="round" d="M7.5 6.5h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM8.5 15h7"/></svg>' \
+        > "$THEME/status/symbolic/tray-show-desktop-symbolic.svg"
+    rm -f "$THEME/icon-theme.cache"
+fi
+
+stock() {
+    [[ -d $PACKAGE ]] && rm -r -- "$PACKAGE"
+    printf 'apply-tray: %s; bandeja original mantida\n' "$1" >&2
+    exit 1
+}
+
+[[ -f $SO ]] || stock "plugin da bandeja nao encontrado"
+stamp="$(cat "$SO" "$HERE/dump-plasma-applet.cpp" "$SELF" | sha256sum | cut -d' ' -f1)"
+if [[ ${1:-} != --force && -f $PACKAGE/.stamp && "$(<"$PACKAGE/.stamp")" == "$stamp" ]]; then
+    exit 0
+fi
+
+work="$(mktemp -d)"
+trap 'rm -r -- "$work"' EXIT
+g++ -O1 -fPIC "$HERE/dump-plasma-applet.cpp" -o "$work/dump" \
+    $(pkg-config --cflags --libs Qt6Core) 2>"$work/log" || stock "nao compilou o extrator"
+"$work/dump" "$SO" :/qt/qml/plasma/applet/org/kde/plasma/systemtray "$work/raw" \
+    || stock "nao consegui extrair a bandeja instalada"
+
+python3 - "$work/raw" <<'PY' || stock "a bandeja mudou e o ajuste nao encaixa"
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+
+
+def patch(name, pairs):
+    path = root / name
+    text = path.read_text()
+    for old, new in pairs:
+        if old not in text:
+            sys.exit(f"{name}: {old}")
+        text = text.replace(old, new)
+    path.write_text(text)
+
+
+patch("main.qml", [
+    ("smallIconSize: Kirigami.Units.iconSizes.smallMedium", "smallIconSize: Kirigami.Units.iconSizes.small"),
+    ("rowsOrColumns: autoSize ? 1 : Math.max(1, Math.min(count, Math.floor(gridThickness / (smallIconSize + Kirigami.Units.smallSpacing))))",
+     "rowsOrColumns: 1"),
+])
+patch("ExpanderArrow.qml", [
+    ('"arrow-up-symbolic"', '"tray-chevron-up-symbolic"'),
+    ('"arrow-down-symbolic"', '"tray-chevron-down-symbolic"'),
+])
+PY
+
+new="$work/package"
+mkdir -p "$new/contents/config" "$new/contents/ui"
+cp -r "$work/raw/." "$new/contents/ui/"
+rm -f "$new/contents/ui/qmldir"
+mkdir -p "$new/contents/applet"
+sed '0,/^import /s//import "..\/ui"\nimport /' "$work/raw/CompactApplet.qml" > "$new/contents/applet/CompactApplet.qml"
+cp "$work/raw/main.xml" "$new/contents/config/main.xml"
+cp "$work/raw/config.qml" "$new/contents/config/config.qml"
+qtplugininfo6 --full-json "$SO" > "$work/meta" 2>/dev/null || /usr/lib/qt6/bin/qtplugininfo --full-json "$SO" > "$work/meta" \
+    || stock "metadados da bandeja nao encontrados"
+python3 - "$work/meta" "$new/metadata.json" "$ID" <<'PY' || stock "metadados da bandeja nao encontrados"
+import json
+import sys
+
+data = json.load(open(sys.argv[1]))["MetaData"]
+data["KPackageStructure"] = "Plasma/Applet"
+data["KPlugin"]["Id"] = sys.argv[3]
+json.dump(data, open(sys.argv[2], "w"), ensure_ascii=False, indent=4)
+PY
+printf '%s\n' "$stamp" > "$new/.stamp"
+mkdir -p "$(dirname "$PACKAGE")"
+[[ -d $PACKAGE ]] && rm -r -- "$PACKAGE"
+mv "$new" "$PACKAGE"

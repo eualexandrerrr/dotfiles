@@ -167,6 +167,8 @@ janelas usam o estilo Breeze com o esquema `Windows11Dark`, escrito para este re
 - [Windows 11 Tail Cursor Concept](https://www.deviantart.com/jepricreations/art/Windows-11-Free-Tail-Cursor-Concept-962242647)
   (claro, versão gratuita) de [jepriCreations](https://www.deviantart.com/jepricreations), termos em
   `vendor/w11-tail-cursor/`. O `bin/build-w11-tail-cursor.py` converte para o formato de cursor do Linux.
+- [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) da Microsoft, MIT, em
+  `vendor/fluent-ui-icons/`. O `bin/apply-tray.sh` usa esses ícones, menores, na bandeja do sistema.
 - [Fluent cursors](https://github.com/vinceliuice/Fluent-icon-theme/tree/master/cursors)
   (`Fluent-dark-cursors`, alternativo, arquivos prontos do commit `c8a244f`) de
   [vinceliuice](https://github.com/vinceliuice), GPLv3, licença em `vendor/fluent-cursors/`.
