@@ -1,0 +1,46 @@
+#!/bin/bash
+# Sessão do Chrome Remote Desktop: abre a tela real do PC (KRdp local) na maior
+# janela que cabe sem distorcer; refaz quando o aparelho muda de tamanho ou a conexão cai
+tamanho() { xdpyinfo | awk '/dimensions:/{print $2; exit}'; }
+# área total dos monitores ligados, na sessão do Plasma
+proporcao() {
+  local r=/run/user/$UID w
+  w=$(ls "$r" | grep -E '^wayland-[0-9]+$' | head -1)
+  timeout 5 env -u DISPLAY XDG_RUNTIME_DIR="$r" DBUS_SESSION_BUS_ADDRESS="unix:path=$r/bus" WAYLAND_DISPLAY="$w" \
+    QT_QPA_PLATFORM=wayland kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '
+    / enabled|^[ \t]*enabled/{on=1} / disabled|^[ \t]*disabled/{on=0}
+    /Geometry:/ && on {split($2,p,",");split($3,t,"x");x=p[1]+t[1];y=p[2]+t[2];if(x>X)X=x;if(y>Y)Y=y}
+    END{if(X&&Y)print X"x"Y; else print "2560x1440"}'
+}
+# sem isto o cliente procura um servidor Kerberos na internet
+export KRB5_CONFIG="$HOME/.config/area-remota/krb5.conf"
+show_screen() {
+  local P=
+  trap 'kill $P 2>/dev/null; exit 0' TERM
+  while true; do
+    PC=$(proporcao); PW=${PC%x*}; PH=${PC#*x}
+    T=$(tamanho); W=${T%x*}; H=${T#*x}
+    if [ $((W * PH)) -gt $((H * PW)) ]; then h=$H; w=$((H * PW / PH)); else w=$W; h=$((W * PH / PW)); fi
+    xfreerdp3 /v:127.0.0.1:3390 /u:remoto /from-stdin:force /cert:ignore \
+      /size:"${w}x${h}" /f /smart-sizing /sound:sys:fake +clipboard /log-level:ERROR < "$HOME/.config/area-remota/senha" &
+    P=$!
+    while kill -0 $P 2>/dev/null && [ "$(tamanho)" = "$T" ] && [ "$(proporcao)" = "$PC" ]; do sleep 5 & wait $!; done
+    kill $P 2>/dev/null; wait $P 2>/dev/null
+    sleep 1
+  done
+}
+clients=0 V=
+while read -r line; do
+  case $line in
+    "Client connected:"*) clients=$((clients + 1)) ;;
+    "Client disconnected:"*) clients=$((clients > 0 ? clients - 1 : 0)) ;;
+    *) continue ;;
+  esac
+  if ((clients > 0)) && [[ -z $V ]]; then
+    show_screen & V=$!
+  elif ((clients == 0)) && [[ -n $V ]]; then
+    kill $V 2>/dev/null; wait $V 2>/dev/null; V=
+  fi
+done < <(journalctl -q -f -n 0 -t chromoting -o cat)
+[[ -n $V ]] && { kill $V; wait $V; }
+show_screen
