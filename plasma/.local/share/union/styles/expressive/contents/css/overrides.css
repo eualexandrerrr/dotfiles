@@ -186,7 +186,7 @@ spinbox > indicator {
 }
 
 menu, popup {
-    border-radius: 20px;
+    border-radius: 12px;
     border: var(--none);
     background-color: var(--surface-2);
     box-shadow: 0px 6px 24px 0px rgba(0, 0, 0, 0.55);
@@ -198,7 +198,7 @@ menuitem {
     height: 36px;
     padding: 12px 8px;
     spacing: 12px;
-    border-radius: 13px;
+    border-radius: 7px;
     &:hovered, &.with-submenu:highlighted { background-color: var(--surface-4); border: var(--none); }
     &:pressed, &.with-submenu:pressed { background-color: var(--surface-5); color: var(--text-1); border: var(--none); }
 }
@@ -212,18 +212,18 @@ menubaritem {
     &:pressed { background-color: var(--selected); color: var(--on-selected); }
 }
 
-dialog { border-radius: 24px; border: var(--none); background-color: var(--surface-1); padding: 16px; }
+dialog { border-radius: 12px; border: var(--none); background-color: var(--surface-1); padding: 16px; }
 
 tooltip { background-color: var(--surface-4); border: var(--none); border-radius: 12px; padding: 12px 7px; }
 
 itemdelegate, checkdelegate, radiodelegate, switchdelegate, swipedelegate, itemviewitem {
     border: var(--none);
-    border-radius: 16px;
+    border-radius: 9px;
     &:hovered { border: var(--none); background-color: var(--hover); }
     &:active-focus { border: var(--none); background-color: var(--hover); }
     &:pressed, &:highlighted { border: var(--none); background-color: var(--selected); color: var(--on-selected); }
     &.alternating-colors { background-color: transparent; }
-    &.inside-list.hover-enabled { &:hovered, &:active-focus, &:pressed, &:highlighted { border-radius: 16px; } }
+    &.inside-list.hover-enabled { &:hovered, &:active-focus, &:pressed, &:highlighted { border-radius: 9px; } }
 }
 
 itemviewitem {
@@ -288,26 +288,26 @@ tabbutton {
     }
 }
 
-tabwidget { border: var(--none); border-radius: 18px; background-color: var(--surface-2); }
+tabwidget { border: var(--none); border-radius: 10px; background-color: var(--surface-2); }
 
 toolbar { padding: 8px 6px; }
 
 frame, listview, treeview, tableview, columnview, scrollview {
     border: var(--none);
     &:visual-focus { border: var(--none); }
-    &[shape="panel"], &[shape="box"] { border: var(--none); border-radius: 18px; background-color: var(--surface-2); }
+    &[shape="panel"], &[shape="box"] { border: var(--none); border-radius: 10px; background-color: var(--surface-2); }
     &[shape="vertical-line"], &[shape="horizontal-line"] { background-color: transparent; }
     &.left-edge, &.right-edge, &.top-edge, &.bottom-edge { border: var(--none); }
 }
 
-scrollview.framed-background { border: var(--none); border-radius: 18px; background-color: var(--surface-2); }
+scrollview.framed-background { border: var(--none); border-radius: 10px; background-color: var(--surface-2); }
 
-groupbox { border: var(--none); border-radius: 18px; background-color: var(--surface-2); padding: 10px; }
+groupbox { border: var(--none); border-radius: 10px; background-color: var(--surface-2); padding: 10px; }
 framemenu, framewindow { border: var(--none); }
 
-card { border: var(--none); border-radius: 22px; box-shadow: none; &:hovered { background-color: #1f1f1f; } &:pressed { background-color: var(--surface-3); } }
+card { border: var(--none); border-radius: 12px; box-shadow: none; &:hovered { background-color: #1f1f1f; } &:pressed { background-color: var(--surface-3); } }
 chip { border: var(--none); border-radius: 14px; background-color: var(--surface-3); }
-inlinemessage { border: var(--none); border-radius: 18px; padding: 8px; background-color: var(--surface-3); &[type="positive"], &[type="warning"], &[type="error"] { border: var(--none); } }
+inlinemessage { border: var(--none); border-radius: 10px; padding: 8px; background-color: var(--surface-3); &[type="positive"], &[type="warning"], &[type="error"] { border: var(--none); } }
 navigationtabbutton { border: var(--none); border-radius: 20px; &:hovered, &:pressed { border: var(--none); } &:checked { background-color: var(--selected); color: var(--on-selected); border: var(--none); } }
 
 progressbar {

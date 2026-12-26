@@ -8,6 +8,8 @@
 #include <QIcon>
 #include <QPainter>
 #include <QPainterPath>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QVariantAnimation>
 #include <cmath>
 
@@ -16,19 +18,26 @@ using namespace KDecoration3;
 namespace
 {
 constexpr qreal TitleHeight = 42;
-constexpr qreal Radius = 24;
+constexpr qreal DefaultRadius = 12;
 constexpr qreal ButtonSize = 32;
 constexpr int ShadowSize = 40;
 constexpr int ShadowOffset = 10;
 const QColor Outline(255, 255, 255, 26);
 
-std::shared_ptr<DecorationShadow> windowShadow()
+qreal frameRadius()
+{
+    const QSettings config(QStandardPaths::locate(QStandardPaths::ConfigLocation, QStringLiteral("kwinrc")), QSettings::IniFormat);
+    return qBound(0.0, config.value(QStringLiteral("org.kde.expressive/Radius"), DefaultRadius).toReal(), 32.0);
+}
+
+std::shared_ptr<DecorationShadow> windowShadow(qreal radius)
 {
     static std::weak_ptr<DecorationShadow> cache;
-    if (auto ready = cache.lock()) {
+    static qreal cached = -1;
+    if (auto ready = cache.lock(); ready && cached == radius) {
         return ready;
     }
-    const int side = 2 * (ShadowSize + int(Radius)) + 1;
+    const int side = 2 * (ShadowSize + int(radius)) + 1;
     QImage image(side, side, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     const qreal half = side / 2.0;
@@ -36,9 +45,9 @@ std::shared_ptr<DecorationShadow> windowShadow()
     for (int y = 0; y < side; ++y) {
         auto line = reinterpret_cast<QRgb *>(image.scanLine(y));
         for (int x = 0; x < side; ++x) {
-            const qreal dx = std::max(std::abs(x + 0.5 - half) - (box - Radius), 0.0);
-            const qreal dy = std::max(std::abs(y + 0.5 - half) - (box - Radius), 0.0);
-            const qreal distance = std::max(std::hypot(dx, dy) - Radius, 0.0) / ShadowSize;
+            const qreal dx = std::max(std::abs(x + 0.5 - half) - (box - radius), 0.0);
+            const qreal dy = std::max(std::abs(y + 0.5 - half) - (box - radius), 0.0);
+            const qreal distance = std::max(std::hypot(dx, dy) - radius, 0.0) / ShadowSize;
             const qreal fall = std::max(1.0 - distance, 0.0);
             line[x] = qRgba(0, 0, 0, int(150 * fall * fall * fall));
         }
@@ -48,6 +57,7 @@ std::shared_ptr<DecorationShadow> windowShadow()
     shadow->setInnerShadowRect(QRectF(half - 0.5, half - 0.5, 1, 1));
     shadow->setShadow(image);
     cache = shadow;
+    cached = radius;
     return shadow;
 }
 }
@@ -72,6 +82,7 @@ public:
 private:
     void relayout();
 
+    const qreal m_radius = frameRadius();
     DecorationButtonGroup *m_left = nullptr;
     DecorationButtonGroup *m_right = nullptr;
 };
@@ -229,7 +240,7 @@ bool ExpressiveDecoration::init()
     connect(settings().get(), &DecorationSettings::decorationButtonsLeftChanged, this, layout);
     connect(settings().get(), &DecorationSettings::decorationButtonsRightChanged, this, layout);
 
-    setShadow(windowShadow());
+    setShadow(windowShadow(m_radius));
     relayout();
     return true;
 }
@@ -237,7 +248,7 @@ bool ExpressiveDecoration::init()
 void ExpressiveDecoration::relayout()
 {
     const bool flat = window()->isMaximized();
-    const qreal radius = flat ? 0 : Radius;
+    const qreal radius = flat ? 0 : m_radius;
     setBorders(QMarginsF(0, TitleHeight, 0, 0));
     setResizeOnlyBorders(flat ? QMarginsF() : QMarginsF(8, 4, 8, 8));
     setTitleBar(QRectF(0, 0, size().width(), TitleHeight));
@@ -267,10 +278,10 @@ void ExpressiveDecoration::paint(QPainter *painter, const QRectF &repaintArea)
     } else {
         QPainterPath path;
         path.moveTo(0, TitleHeight);
-        path.lineTo(0, Radius);
-        path.arcTo(QRectF(0, 0, 2 * Radius, 2 * Radius), 180, -90);
-        path.lineTo(bar.width() - Radius, 0);
-        path.arcTo(QRectF(bar.width() - 2 * Radius, 0, 2 * Radius, 2 * Radius), 90, -90);
+        path.lineTo(0, m_radius);
+        path.arcTo(QRectF(0, 0, 2 * m_radius, 2 * m_radius), 180, -90);
+        path.lineTo(bar.width() - m_radius, 0);
+        path.arcTo(QRectF(bar.width() - 2 * m_radius, 0, 2 * m_radius, 2 * m_radius), 90, -90);
         path.lineTo(bar.width(), TitleHeight);
         path.closeSubpath();
         painter->drawPath(path);

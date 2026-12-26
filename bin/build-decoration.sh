@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SOURCE="$(dirname "$(dirname "$(readlink -f "$0")")")/kwin/decoration"
-NAME=org.kde.expressive.so
+NAME=org.kde.expressive.frame.so
 TARGET="${1:-/usr/lib/qt6/plugins/org.kde.kdecoration3}"
 
 work="$(mktemp -d)"

@@ -13,7 +13,7 @@ mkdir -p "$DATA/fonts/google-sans-flex"
 cp -u "$DOTFILES_DIR"/vendor/google-sans-flex/* "$DATA/fonts/google-sans-flex/"
 fc-cache "$DATA/fonts" >/dev/null 2>&1
 python3 -I "$DOTFILES_DIR/bin/expressive-icons.py" "$DOTFILES_DIR/vendor/material-symbols/symbols.json" "$DATA/icons/Expressive"
-"$DOTFILES_DIR/bin/build-decoration.sh" && decoration=org.kde.expressive || decoration=org.kde.breeze
+"$DOTFILES_DIR/bin/build-decoration.sh" && decoration=org.kde.expressive.frame || decoration=org.kde.breeze
 
 plasma-apply-colorscheme Expressive >/dev/null 2>&1
 set_key kdeglobals General ColorScheme Expressive
@@ -51,6 +51,7 @@ set_key kwinrc Effect-blur NoiseStrength 2
 set_key kwinrc Plugins contrastEnabled false
 set_key kwinrc org.kde.kdecoration2 library "$decoration"
 set_key kwinrc org.kde.kdecoration2 theme Expressive
+set_key kwinrc org.kde.expressive Radius 12
 set_key kwinrc org.kde.kdecoration2 ButtonsOnLeft ""
 set_key kwinrc org.kde.kdecoration2 ButtonsOnRight IAX
 set_key kwinrc Windows BorderlessMaximizedWindows true

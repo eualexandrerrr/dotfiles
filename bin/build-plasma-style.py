@@ -148,9 +148,9 @@ def states(name, table):
 ring = (ACCENT, 1, 2)
 hover, press = ("#ffffff", 0.08), ("#ffffff", 0.15)
 
-surface("dialogs/background", 28, (PANEL, GLASS), (12, 12, 12, 12))
-surface("widgets/tooltip", 22, (PANEL, ("#0c0c0e", 0.86)), (6, 6, 6, 6), 16, 0.45)
-surface("widgets/background", 28, (PANEL, GLASS), (16, 16, 16, 16), 0)
+surface("dialogs/background", 14, (PANEL, GLASS), (12, 12, 12, 12))
+surface("widgets/tooltip", 12, (PANEL, ("#0c0c0e", 0.86)), (6, 6, 6, 6), 16, 0.45)
+surface("widgets/background", 14, (PANEL, GLASS), (16, 16, 16, 16), 0)
 
 for folder in ("", "translucent/", "solid/", "opaque/"):
     sheet = Sheet()
@@ -176,11 +176,11 @@ states("widgets/lineedit", [
     ("base", 15, FIELD, (12, 7, 12, 7), None), ("hover", 15, ("#ffffff", 0.05), (0, 0, 0, 0), None),
     ("focus", 15, CLEAR, (0, 0, 0, 0), ring), ("focusframe", 15, CLEAR, (0, 0, 0, 0), ring)])
 states("widgets/listitem", [
-    ("normal", 14, CLEAR, (8, 6, 8, 6), None), ("hover", 14, hover, None, None),
-    ("pressed", 14, SELECTED, (8, 6, 8, 6), None), ("section", 14, CLEAR, (8, 6, 8, 6), None)])
+    ("normal", 9, CLEAR, (8, 6, 8, 6), None), ("hover", 9, hover, None, None),
+    ("pressed", 9, SELECTED, (8, 6, 8, 6), None), ("section", 9, CLEAR, (8, 6, 8, 6), None)])
 states("widgets/viewitem", [
-    ("normal", 14, CLEAR, None, None), ("hover", 14, hover, None, None),
-    ("selected", 14, SELECTED, None, None), ("selected+hover", 14, SELECTED, None, None)])
+    ("normal", 9, CLEAR, None, None), ("hover", 9, hover, None, None),
+    ("selected", 9, SELECTED, None, None), ("selected+hover", 9, SELECTED, None, None)])
 states("widgets/menubaritem", [
     ("normal", 12, CLEAR, (8, 4, 8, 4), None), ("hover", 12, hover, (8, 4, 8, 4), None),
     ("pressed", 12, SELECTED, (8, 4, 8, 4), None)])

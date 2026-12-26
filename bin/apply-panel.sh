@@ -28,6 +28,9 @@ barra.addWidget("org.kde.plasma.panelspacer");
 var menu = barra.addWidget("org.kde.plasma.kickoff");
 menu.currentConfigGroup = ["General"];
 menu.writeConfig("showActionButtonCaptions", false);
+menu.currentConfigGroup = [];
+menu.writeConfig("popupWidth", 900);
+menu.writeConfig("popupHeight", 780);
 var tarefas = barra.addWidget("org.kde.plasma.icontasks");
 tarefas.currentConfigGroup = ["General"];
 tarefas.writeConfig("launchers", [
@@ -48,7 +51,7 @@ bandeja.writeConfig("hiddenItems", ["org.kde.plasma.mediacontroller"]);
 var relogio = barra.addWidget("org.kde.plasma.digitalclock");
 relogio.currentConfigGroup = ["Appearance"];
 relogio.writeConfig("autoFontAndSize", false);
-relogio.writeConfig("fontSize", 9);
+relogio.writeConfig("fontSize", 12);
 relogio.writeConfig("fontWeight", 400);
 var ponta = barra.addWidget("org.kde.plasma.minimizeall");
 ponta.currentConfigGroup = ["General"];
