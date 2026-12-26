@@ -60,6 +60,9 @@ patch("ToolTipInstance.qml", [
     (f"Layout.preferredHeight: {unit} * 8", f"Layout.preferredHeight: {unit} * 6"),
     ("asynchronous: true", "asynchronous: false"),
 ])
+patch("TaskBadgeOverlay.qml", [
+    ("        id: badgeRect\n", '        id: badgeRect\n\n        customColor: "#b01c2b"\n        customTextColor: "#ffffff"\n        background: Rectangle {\n            radius: height / 2\n            color: badgeRect.customColor\n        }\n'),
+])
 
 for path in root.glob("*.qml"):
     text = path.read_text()
