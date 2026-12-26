@@ -49,7 +49,7 @@ if [[ -d $THEME/status/symbolic ]]; then
     icon speaker_mute audio-volume-muted-symbolic
     icon chevron_up tray-chevron-up-symbolic
     icon chevron_down tray-chevron-down-symbolic
-    printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-7 -7 38 38"><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#ffffff}</style><path class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-linecap="round" d="M7.5 6.5h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM8.5 15h7"/></svg>' \
+    printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-4 -4 32 32"><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#ffffff}</style><path class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-linecap="round" d="M7.5 6.5h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM8.5 15h7"/></svg>' \
         > "$THEME/status/symbolic/tray-show-desktop-symbolic.svg"
     rm -f "$THEME/icon-theme.cache"
 fi
@@ -99,7 +99,7 @@ def patch(name, pairs):
 
 
 patch("main.qml", [
-    ("smallIconSize: Kirigami.Units.iconSizes.smallMedium", "smallIconSize: 13"),
+    ("smallIconSize: Kirigami.Units.iconSizes.smallMedium", "smallIconSize: 16"),
     ("autoSize: Plasmoid.configuration.scaleIconsToFit", "autoSize: false"),
     ("rowsOrColumns: autoSize ? 1 : Math.max(1, Math.min(count, Math.floor(gridThickness / (smallIconSize + Kirigami.Units.smallSpacing))))",
      "rowsOrColumns: 1"),
