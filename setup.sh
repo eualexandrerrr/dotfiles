@@ -639,6 +639,12 @@ etapa_servicos() {
             || falha "backup-ligafoot-db.timer nao habilitado"
     fi
 
+    if [[ -f "$HOME/Claude/ferramentas/temporarios/temporarios.mjs" ]]; then
+        /usr/bin/systemctl --user enable --now temp-cleanup.timer >/dev/null 2>&1 \
+            && ok "temp-cleanup.timer habilitado" \
+            || falha "temp-cleanup.timer nao habilitado"
+    fi
+
     if [[ -f "$HOME/Apps/desktop/RicePanel/nativo/Cargo.toml" ]]; then
         /usr/bin/systemctl --user enable ricepanel.service >/dev/null 2>&1 \
             && ok "ricepanel.service habilitado" \

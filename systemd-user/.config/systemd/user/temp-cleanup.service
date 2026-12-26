@@ -1,0 +1,11 @@
+[Unit]
+Description=Limpeza das copias de teste paradas nos projetos de ~/Apps
+Documentation=file:%h/Claude/ferramentas/temporarios/temporarios.mjs
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/bin/node %h/Claude/ferramentas/temporarios/temporarios.mjs limpa
+ExecStart=/usr/bin/node %h/Claude/ferramentas/temporarios/temporarios.mjs mede
+TimeoutStartSec=1800
