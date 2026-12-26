@@ -2,8 +2,8 @@
 Description=Painel do MyLauncher: bugs do LigaFoot
 
 [Timer]
-OnCalendar=hourly
-RandomizedDelaySec=120
+OnCalendar=*:0/10
+RandomizedDelaySec=30
 Persistent=true
 
 [Install]
