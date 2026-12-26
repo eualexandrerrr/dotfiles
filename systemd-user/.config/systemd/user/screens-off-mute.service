@@ -1,0 +1,12 @@
+[Unit]
+Description=Mutes the sound while every screen is off
+After=graphical-session.target wireplumber.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.dotfiles/bin/screens-off-mute.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

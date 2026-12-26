@@ -608,6 +608,10 @@ etapa_servicos() {
         && ok "apply-screens.timer habilitado" \
         || falha "apply-screens.timer nao habilitado"
 
+    /usr/bin/systemctl --user enable --now screens-off-mute.service >/dev/null 2>&1 \
+        && ok "som muda com as telas desligadas" \
+        || falha "screens-off-mute.service nao habilitado"
+
     if [[ -x "$HOME/Claude/ferramentas/backup-ligafoot-db.sh" ]]; then
         /usr/bin/systemctl --user enable --now backup-ligafoot-db.timer >/dev/null 2>&1 \
             && ok "backup-ligafoot-db.timer habilitado" \
