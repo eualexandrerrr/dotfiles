@@ -1,0 +1,5 @@
+#!/bin/bash
+if [[ $1 == --user && $2 == *-environment ]]; then
+    exit 0
+fi
+exec /etc/chrome-remote-desktop-guard/systemctl.real "$@"
