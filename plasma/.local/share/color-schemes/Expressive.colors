@@ -33,7 +33,7 @@ ForegroundPositive=91,224,141
 ForegroundVisited=201,168,232
 
 [Colors:View]
-BackgroundAlternate=24,24,24
+BackgroundAlternate=24,24,24,0
 BackgroundNormal=24,24,24
 DecorationFocus=176,174,255
 DecorationHover=176,174,255

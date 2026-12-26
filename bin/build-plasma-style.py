@@ -191,9 +191,9 @@ states("widgets/pager", [
     ("normal", 8, ("#ffffff", 0.08), None, None), ("hover", 8, ("#ffffff", 0.16), None, None),
     ("active", 8, SELECTED, None, None)])
 states("widgets/bar_meter_horizontal", [
-    ("bar-inactive", 4, TOP, None, None), ("bar-active", 4, ACCENT, None, None)])
+    ("bar-inactive", 4, TOP, None, None), ("bar-active", 4, "#a3a3a3", None, None)])
 states("widgets/bar_meter_vertical", [
-    ("bar-inactive", 4, TOP, None, None), ("bar-active", 4, ACCENT, None, None)])
+    ("bar-inactive", 4, TOP, None, None), ("bar-active", 4, "#a3a3a3", None, None)])
 
 sheet = Sheet()
 for side in ("header", "footer"):

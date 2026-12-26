@@ -528,6 +528,10 @@ etapa_painel() {
         && ok "bandeja so com a setinha dos programas em segundo plano" \
         || falha "nao consegui ajustar a bandeja"
 
+    "$DOTFILES_DIR/bin/apply-notifications.sh" --force \
+        && ok "avisos no canto com icone, hora e botoes" \
+        || falha "avisos ficaram no padrao do KDE"
+
     if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file plasmarc --group PlasmaToolTips --key Delay 1 \
             && ok "preview ao passar o mouse sem atraso" \

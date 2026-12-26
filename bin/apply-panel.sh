@@ -15,11 +15,13 @@ for _ in $(seq 1 60); do
 done
 
 "$(dirname "$(readlink -f "$0")")/apply-widgets.sh"
+avisos=org.kde.plasma.notifications
+"$(dirname "$(readlink -f "$0")")/apply-notifications.sh" && [[ -d "${XDG_DATA_HOME:-$HOME/.local/share}/plasma/plasmoids/$avisos.expressive" ]] && avisos+=.expressive
 
 js=$(cat <<'JS'
 function semMidia(bandeja) {
     bandeja.currentConfigGroup = ["General"];
-    bandeja.writeConfig("extraItems", String(bandeja.readConfig("extraItems")).split(",").filter(id => id && id !== "org.kde.plasma.mediacontroller"));
+    bandeja.writeConfig("extraItems", String(bandeja.readConfig("extraItems")).split(",").filter(id => id && id !== "org.kde.plasma.mediacontroller" && id.indexOf("org.kde.plasma.notifications") !== 0).concat("AVISOS"));
 }
 var antigos = panels();
 var barra = new Panel;
@@ -57,6 +59,7 @@ if (tarefas && barra.widgetIds.length >= 8) {
 }
 JS
 )
+js="${js//AVISOS/$avisos}"
 
 [[ "$(plasma "$js")" == *"barra montada"* ]] || { printf 'apply-panel: o Plasma nao montou a barra\n' >&2; exit 1; }
 # Favoritos do menu: o Plasma guarda no kactivitymanagerd, nao na configuracao do widget.

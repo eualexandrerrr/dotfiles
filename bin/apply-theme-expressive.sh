@@ -16,6 +16,8 @@ python3 -I "$DOTFILES_DIR/bin/expressive-icons.py" "$DOTFILES_DIR/vendor/materia
 "$DOTFILES_DIR/bin/build-decoration.sh" && decoration=org.kde.expressive.frame || decoration=org.kde.breeze
 
 plasma-apply-colorscheme Expressive >/dev/null 2>&1
+set_key kdeglobals Colors:View BackgroundAlternate 24,24,24,0
+"$DOTFILES_DIR/bin/apply-monitor-colors.py"
 set_key kdeglobals General ColorScheme Expressive
 set_key kdeglobals General AccentColorFromWallpaper false
 kwriteconfig6 --file kdeglobals --group General --key AccentColor --delete
