@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-ID=org.kde.plasma.systemtray
-SO=/usr/lib/qt6/plugins/plasma/applets/$ID.so
+STOCK=org.kde.plasma.systemtray
+ID=$STOCK.compact
+SO=/usr/lib/qt6/plugins/plasma/applets/$STOCK.so
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 PACKAGE="$DATA/plasma/plasmoids/$ID"
+PLUGIN="$HOME/.local/lib/qt6/plugins/plasma/applets/$ID.so"
+LOCALE="$DATA/locale/pt_BR/LC_MESSAGES/plasma_applet_$ID.mo"
+PANEL="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
 THEME="$DATA/icons/Win11-dark"
 SELF="$(readlink -f "$0")"
 HERE="$(dirname "$SELF")"
@@ -45,12 +49,19 @@ if [[ -d $THEME/status/symbolic ]]; then
     icon speaker_mute audio-volume-muted-symbolic
     icon chevron_up tray-chevron-up-symbolic
     icon chevron_down tray-chevron-down-symbolic
-    printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#ffffff}</style><path class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-linecap="round" d="M7.5 6.5h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM8.5 15h7"/></svg>' \
+    printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-7 -7 38 38"><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#ffffff}</style><path class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-linecap="round" d="M7.5 6.5h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM8.5 15h7"/></svg>' \
         > "$THEME/status/symbolic/tray-show-desktop-symbolic.svg"
     rm -f "$THEME/icon-theme.cache"
 fi
 
+use_tray() {
+    [[ -f $PANEL ]] || return 0
+    pgrep -u "$UID" -x plasmashell >/dev/null && return 0
+    sed -i -E "s/^plugin=org\.kde\.plasma\.systemtray(\.compact)?\$/plugin=$1/" "$PANEL"
+}
+
 stock() {
+    use_tray "$STOCK"
     [[ -d $PACKAGE ]] && rm -r -- "$PACKAGE"
     printf 'apply-tray: %s; bandeja original mantida\n' "$1" >&2
     exit 1
@@ -58,7 +69,8 @@ stock() {
 
 [[ -f $SO ]] || stock "plugin da bandeja nao encontrado"
 stamp="$(cat "$SO" "$HERE/dump-plasma-applet.cpp" "$SELF" | sha256sum | cut -d' ' -f1)"
-if [[ ${1:-} != --force && -f $PACKAGE/.stamp && "$(<"$PACKAGE/.stamp")" == "$stamp" ]]; then
+if [[ ${1:-} != --force && -f $PACKAGE/.stamp && -L $PLUGIN && "$(<"$PACKAGE/.stamp")" == "$stamp" ]]; then
+    use_tray "$ID"
     exit 0
 fi
 
@@ -87,7 +99,8 @@ def patch(name, pairs):
 
 
 patch("main.qml", [
-    ("smallIconSize: Kirigami.Units.iconSizes.smallMedium", "smallIconSize: Kirigami.Units.iconSizes.small"),
+    ("smallIconSize: Kirigami.Units.iconSizes.smallMedium", "smallIconSize: 13"),
+    ("autoSize: Plasmoid.configuration.scaleIconsToFit", "autoSize: false"),
     ("rowsOrColumns: autoSize ? 1 : Math.max(1, Math.min(count, Math.floor(gridThickness / (smallIconSize + Kirigami.Units.smallSpacing))))",
      "rowsOrColumns: 1"),
 ])
@@ -117,6 +130,9 @@ data["KPlugin"]["Id"] = sys.argv[3]
 json.dump(data, open(sys.argv[2], "w"), ensure_ascii=False, indent=4)
 PY
 printf '%s\n' "$stamp" > "$new/.stamp"
-mkdir -p "$(dirname "$PACKAGE")"
+mkdir -p "$(dirname "$PACKAGE")" "$(dirname "$PLUGIN")" "$(dirname "$LOCALE")"
+ln -sfn "$SO" "$PLUGIN"
+ln -sfn "/usr/share/locale/pt_BR/LC_MESSAGES/plasma_applet_$STOCK.mo" "$LOCALE"
 [[ -d $PACKAGE ]] && rm -r -- "$PACKAGE"
 mv "$new" "$PACKAGE"
+use_tray "$ID"
