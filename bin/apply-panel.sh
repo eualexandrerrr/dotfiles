@@ -38,7 +38,7 @@ tarefas.writeConfig("launchers", [
     "applications:com.mitchellh.ghostty.desktop",
     "applications:code-oss.desktop"
 ]);
-tarefas.writeConfig("iconSpacing", -1);
+tarefas.writeConfig("iconSpacing", 1);
 tarefas.writeConfig("fill", false);
 tarefas.writeConfig("indicateAudioStreams", false);
 barra.addWidget("org.kde.plasma.panelspacer");

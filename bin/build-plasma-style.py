@@ -68,6 +68,28 @@ class Sheet:
         self.margins(p, margins, "margin")
         self.margins(p, insets, "inset")
 
+    def inner(self, prefix, radius, fill, gap, margins=None):
+        color, opacity = fill if isinstance(fill, tuple) else (fill, 1.0)
+        gx, gy, r, c = *gap, radius, 8
+        w, h = gx + r, gy + r
+        y = self.take(2 * h + c)
+        right, low = w + c, y + h + c
+        shapes = {
+            "topleft": (0, y, w, h, f"M{gx} {y + h}A{r} {r} 0 0 1 {w} {y + gy}V{y + h}Z"),
+            "topright": (right, y, w, h, f"M{right} {y + gy}A{r} {r} 0 0 1 {right + r} {y + h}H{right}Z"),
+            "bottomleft": (0, low, w, h, f"M{gx} {low}A{r} {r} 0 0 0 {w} {low + r}V{low}Z"),
+            "bottomright": (right, low, w, h, f"M{right} {low + r}A{r} {r} 0 0 0 {right + r} {low}H{right}Z"),
+            "top": (w, y, c, h, f"M{w} {y + gy}h{c}v{r}h-{c}Z"),
+            "bottom": (w, low, c, h, f"M{w} {low}h{c}v{r}h-{c}Z"),
+            "left": (0, y + h, w, c, f"M{gx} {y + h}h{r}v{c}h-{r}Z"),
+            "right": (right, y + h, w, c, f"M{right} {y + h}h{r}v{c}h-{r}Z"),
+            "center": (w, y + h, c, c, f"M{w} {y + h}h{c}v{c}h-{c}Z"),
+        }
+        for name, (x, top, width, height, d) in shapes.items():
+            self.parts.append(f'<g id="{prefix}{name}"><rect x="{x}" y="{top}" width="{width}" height="{height}" fill="#000000" fill-opacity="0"/>'
+                              f'<path d="{d}" fill="{color}" fill-opacity="{opacity}"/></g>')
+        self.margins(prefix, margins, "margin")
+
     def margins(self, prefix, values, kind):
         if values is None:
             return
@@ -188,12 +210,12 @@ looks = {"normal": ("#ffffff", 0.0), "minimized": ("#ffffff", 0.0), "hover": ("#
          "attention": ("#8f1420", 0.85), "progress": ("#b0aeff", 0.3)}
 for side in ("", "north-", "south-", "east-", "west-"):
     for state, fill in looks.items():
-        sheet.frame(f"{side}{state}-", 14, fill, (3, 3, 3, 3) if state == "normal" else None)
+        sheet.inner(f"{side}{state}-", 12, fill, (3, 5), (3, 3, 3, 3) if state == "normal" else None)
 sheet.save("widgets/tasks")
 
 sheet = Sheet()
 for side in ("north", "south", "east", "west"):
-    sheet.frame(f"{side}-active-tab-", 14, SELECTED, (10, 6, 10, 6))
+    sheet.inner(f"{side}-active-tab-", 12, SELECTED, (2, 6), (10, 6, 10, 6))
 sheet.save("widgets/tabbar")
 
 sheet = Sheet()
