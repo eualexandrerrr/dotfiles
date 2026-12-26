@@ -167,8 +167,11 @@ Icons and cursor come from their own upstream sources:
   [yeyushengfan258](https://github.com/yeyushengfan258), GPLv3, credits in
   `vendor/win11-icons/`. Not stored here: `bin/win11-icons.sh` downloads a pinned commit and
   drops the small outline icons so the colored ones are used at every size.
+- [Windows 11 Tail Cursor Concept](https://www.deviantart.com/jepricreations/art/Windows-11-Free-Tail-Cursor-Concept-962242647)
+  (light, free version) by [jepriCreations](https://www.deviantart.com/jepricreations), agreement in
+  `vendor/w11-tail-cursor/`. `bin/build-w11-tail-cursor.py` converts it to the Linux cursor format.
 - [Fluent cursors](https://github.com/vinceliuice/Fluent-icon-theme/tree/master/cursors)
-  (`Fluent-dark-cursors`, prebuilt files at commit `c8a244f`) by
+  (`Fluent-dark-cursors`, alternative, prebuilt files at commit `c8a244f`) by
   [vinceliuice](https://github.com/vinceliuice), GPLv3, license in `vendor/fluent-cursors/`.
 - Alternative wallpaper (`wallpaper/Andromeda_*.jpg`): Andromeda galaxy photo by Taavi Niittee,
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Andromeda_galaxy_2023.jpg), CC0,

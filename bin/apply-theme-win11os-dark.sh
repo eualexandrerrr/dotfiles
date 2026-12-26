@@ -18,16 +18,16 @@ kwriteconfig6 --file kdeglobals --group General --key AccentColorFromWallpaper f
 kwriteconfig6 --file kdeglobals --group General --key AccentColor --delete
 plasma-apply-colorscheme Windows11Dark >/dev/null 2>&1
 
-# Icones do Windows 11 (bin/win11-icons.sh) e cursor Fluent (credito em vendor/fluent-cursors).
+# Icones do Windows 11 (bin/win11-icons.sh) e cursor W11 Tail (credito em vendor/w11-tail-cursor).
 kwriteconfig6 --file kdeglobals --group Icons --key Theme Win11-dark
-kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Fluent-dark-cursors
-plasma-apply-cursortheme --size 24 Fluent-dark-cursors >/dev/null 2>&1
-gsettings set org.gnome.desktop.interface cursor-theme Fluent-dark-cursors 2>/dev/null
+plasma-apply-cursortheme --size 24 W11-Tail-Cursor-light >/dev/null 2>&1
+kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme W11-Tail-Cursor-light
+gsettings set org.gnome.desktop.interface cursor-theme W11-Tail-Cursor-light 2>/dev/null
 
 GTK3="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini"
 kwriteconfig6 --file "$GTK3" --group Settings --key gtk-theme-name Breeze-Dark
 kwriteconfig6 --file "$GTK3" --group Settings --key gtk-icon-theme-name Win11-dark
-kwriteconfig6 --file "$GTK3" --group Settings --key gtk-cursor-theme-name Fluent-dark-cursors
+kwriteconfig6 --file "$GTK3" --group Settings --key gtk-cursor-theme-name W11-Tail-Cursor-light
 
 # O vidro do menu iniciar e o desfoque do KWin por tras de um fundo translucido do tema.
 kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true

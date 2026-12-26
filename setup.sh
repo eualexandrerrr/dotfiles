@@ -401,7 +401,7 @@ etapa_graficos() {
         printf 'GTK_IM_MODULE=simple\n'
         # O Spotify nao olha o LANG: sem LANGUAGE ele abre em ingles mesmo com pt_BR.UTF-8.
         printf 'LANGUAGE=pt_BR:pt\n'
-        printf 'XCURSOR_THEME=Fluent-dark-cursors\nXCURSOR_SIZE=24\n'
+        printf 'XCURSOR_THEME=W11-Tail-Cursor-light\nXCURSOR_SIZE=24\n'
         if grep -qsx 0x10de /sys/bus/pci/devices/*/vendor; then
             printf 'LIBVA_DRIVER_NAME=nvidia\n__GLX_VENDOR_LIBRARY_NAME=nvidia\nNVD_BACKEND=direct\n'
         fi

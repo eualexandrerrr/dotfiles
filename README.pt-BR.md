@@ -164,8 +164,11 @@ janelas usam o estilo Breeze com o esquema `Windows11Dark`, escrito para este re
   [yeyushengfan258](https://github.com/yeyushengfan258), GPLv3, créditos em
   `vendor/win11-icons/`. Não ficam guardados aqui: o `bin/win11-icons.sh` baixa um commit fixo
   e tira os ícones pequenos só de contorno, para valer o colorido em todo tamanho.
+- [Windows 11 Tail Cursor Concept](https://www.deviantart.com/jepricreations/art/Windows-11-Free-Tail-Cursor-Concept-962242647)
+  (claro, versão gratuita) de [jepriCreations](https://www.deviantart.com/jepricreations), termos em
+  `vendor/w11-tail-cursor/`. O `bin/build-w11-tail-cursor.py` converte para o formato de cursor do Linux.
 - [Fluent cursors](https://github.com/vinceliuice/Fluent-icon-theme/tree/master/cursors)
-  (`Fluent-dark-cursors`, arquivos prontos do commit `c8a244f`) de
+  (`Fluent-dark-cursors`, alternativo, arquivos prontos do commit `c8a244f`) de
   [vinceliuice](https://github.com/vinceliuice), GPLv3, licença em `vendor/fluent-cursors/`.
 - Papel de parede alternativo (`wallpaper/Andromeda_*.jpg`): foto da galáxia de Andrômeda por Taavi Niittee,
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Andromeda_galaxy_2023.jpg), CC0,
