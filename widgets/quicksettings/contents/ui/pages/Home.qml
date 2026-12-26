@@ -180,7 +180,7 @@ Item {
                 onOpened: root.applet.page = "Networks"
             }
             Tile {
-                text: "Silêncio"
+                text: "Não perturbe"
                 detail: on ? "Ligado" : "Desligado"
                 symbol: on ? "notifications-disabled" : "notifications"
                 on: root.applet?.dnd ?? false
@@ -190,7 +190,7 @@ Item {
             }
             Tile {
                 text: "Luz noturna"
-                detail: on ? "Ligada" : "Desligada"
+                detail: root.applet?.nightDetail ?? ""
                 symbol: "redshift-status-on"
                 on: root.applet?.night.active ?? false
                 page: true

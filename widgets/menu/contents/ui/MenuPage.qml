@@ -48,7 +48,8 @@ FocusScope {
         return changed;
     }
     function clean(text, title) {
-        const value = String(text ?? "").replace(/^file:\/\//, "");
+        const raw = String(text ?? "").replace(/^file:\/\//, "");
+        const value = raw.startsWith("/") ? raw : raw.replace(/&(?=[^\s&])/g, "");
         const space = free[title];
         if (space) {
             return space + " livres";

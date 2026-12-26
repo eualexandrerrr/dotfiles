@@ -34,7 +34,7 @@ Item {
             id: track
             readonly property real share: Math.max(0, Math.min(1, Number(root.value) / root.maximum))
             readonly property real cut: 6 + share * (width - 12)
-            width: parent.width - 62
+            width: parent.width - 80
             height: parent.height
 
             Rectangle {
@@ -74,9 +74,9 @@ Item {
             visible: !root.muted
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            width: 50
+            width: 68
             horizontalAlignment: Text.AlignRight
-            text: Math.round(Number(root.value))
+            text: Math.round(Number(root.value)) + "%"
             size: 20
             font.weight: Font.DemiBold
             font.features: ({ "tnum": 1 })

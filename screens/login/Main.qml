@@ -111,7 +111,6 @@ Rectangle {
                 font.weight: Font.DemiBold
                 font.letterSpacing: -size * 0.04
                 font.features: ({ "tnum": 1 })
-                color: "#dddcff"
             }
         }
         Txt {

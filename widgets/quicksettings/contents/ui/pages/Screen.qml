@@ -60,7 +60,7 @@ Page {
     Entry {
         symbol: "redshift-status-on"
         title: "Luz noturna"
-        detail: !root.nightReady ? "Não configurada" : root.applet.night.active ? "Ligada" : "Suspensa"
+        detail: root.applet?.nightDetail ?? ""
         last: false
         onClicked: root.nightReady ? NightLightInhibitor.toggleInhibition() : root.go("kcm_nightlight")
         Toggle {

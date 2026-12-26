@@ -28,6 +28,12 @@ def palette(count):
     return tones
 
 
+def tones(page, sensors):
+    if page == "history.page":
+        return palette(len(sensors))
+    return ["140,140,140" if sensor.startswith("network/") else SERIES[0] for sensor in sensors]
+
+
 def expand(pattern):
     if re.fullmatch(r"[\w/]+", pattern):
         return [pattern]
@@ -47,7 +53,7 @@ for name in ("overview.page", "history.page"):
         patterns = json.loads(ids[1].replace("\\\\", "\\"))
         sensors = [sensor for pattern in patterns for sensor in expand(pattern)]
         if sensors:
-            groups += f"\n[{face}][SensorColors]\n" + "".join(f"{sensor}={color}\n" for sensor, color in zip(sensors, palette(len(sensors))))
+            groups += f"\n[{face}][SensorColors]\n" + "".join(f"{sensor}={color}\n" for sensor, color in zip(sensors, tones(name, sensors)))
     TARGET.mkdir(parents=True, exist_ok=True)
     target.write_text(f"{MARK}\n{text}{groups}")
     print(f"cores do Monitor do sistema: {name}")

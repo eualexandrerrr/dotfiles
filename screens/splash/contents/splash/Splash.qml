@@ -12,7 +12,7 @@ Rectangle {
         spacing: 44
         Image {
             anchors.horizontalCenter: parent.horizontalCenter
-            source: "file:///usr/share/pixmaps/archlinux-logo.svg"
+            source: Qt.resolvedUrl("logo.svg")
             width: 92
             height: 92
             sourceSize: Qt.size(184, 184)

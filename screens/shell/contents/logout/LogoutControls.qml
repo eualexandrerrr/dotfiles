@@ -99,7 +99,7 @@ FocusScope {
 
         Grid {
             anchors.horizontalCenter: parent.horizontalCenter
-            columns: controls.width > 720 ? 5 : 2
+            columns: controls.width > 720 ? Math.max(1, visibleChildren.length) : 2
             spacing: 16
             LogoutTile {
                 id: suspendTile

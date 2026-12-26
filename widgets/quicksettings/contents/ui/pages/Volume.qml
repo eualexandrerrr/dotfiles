@@ -55,7 +55,8 @@ Page {
         readonly property int level: root.applet ? root.applet.percent(object.volume) : 0
 
         Layout.fillWidth: true
-        implicitHeight: 88
+        readonly property int extra: title.lineCount > 1 ? 14 : 0
+        implicitHeight: 88 + extra
         topLeftRadius: first ? 14 : 6
         topRightRadius: topLeftRadius
         bottomLeftRadius: last ? 14 : 6
@@ -66,7 +67,7 @@ Page {
             x: 8
             y: 6
             width: parent.width - 20
-            height: 34
+            height: 34 + device.extra
             spacing: 4
             Radio {
                 visible: device.radio
@@ -82,8 +83,11 @@ Page {
                 size: 20
             }
             Txt {
+                id: title
                 Layout.fillWidth: true
                 text: device.name
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
                 size: 14
                 font.weight: device.chosen ? Font.DemiBold : Font.Normal
             }
@@ -95,7 +99,7 @@ Page {
         }
         RowLayout {
             x: 10
-            y: 44
+            y: 44 + device.extra
             width: parent.width - 24
             spacing: 8
             IconButton {

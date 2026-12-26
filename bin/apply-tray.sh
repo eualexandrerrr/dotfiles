@@ -128,6 +128,9 @@ patch("main.qml", [
 patch("AbstractItem.qml", [
     ("inHiddenLayout: effectiveStatus === PlasmaCore.Types.PassiveStatus", "inHiddenLayout: true"),
     ("inVisibleLayout: effectiveStatus === PlasmaCore.Types.ActiveStatus", "inVisibleLayout: false"),
+    ("abstractItem.inVisibleLayout ? root.itemSize : Kirigami.Units.iconSizes.medium", "abstractItem.inVisibleLayout ? root.itemSize : 22"),
+    ("        anchors.margins: abstractItem.inHiddenLayout ? abstractItem.margins : 0\n\n        spacing: Kirigami.Units.smallSpacing\n",
+     "        anchors.margins: abstractItem.margins\n        anchors.leftMargin: 12\n        anchors.rightMargin: 12\n\n        spacing: 12\n"),
 ])
 patch("HiddenItemsView.qml", [("readonly property int columns: 2", "readonly property int columns: 1")])
 patch("ExpandedRepresentation.qml", [
@@ -135,6 +138,9 @@ patch("ExpandedRepresentation.qml", [
     ("Layout.minimumHeight: Kirigami.Units.gridUnit * 24",
      "Layout.minimumHeight: systemTrayState.activeApplet ? Kirigami.Units.gridUnit * 24 : Math.max(1, hiddenLayout.itemCount) * hiddenLayout.cellHeight + 72\n    Layout.maximumWidth: systemTrayState.activeApplet ? -1 : Layout.minimumWidth\n    Layout.maximumHeight: systemTrayState.activeApplet ? -1 : Layout.minimumHeight"),
     ('i18n("Status and Notifications")', '"Em segundo plano"'),
+    ("                level: 1\n", "                level: 1\n                font.pixelSize: 20\n                font.weight: Font.DemiBold\n"),
+    ('icon.name: "configure"\n', 'icon.name: "configure"\n                icon.width: 18\n                icon.height: 18\n'),
+    ('icon.name: "window-pin"\n', 'icon.name: "window-pin"\n                icon.width: 18\n                icon.height: 18\n'),
 ])
 patch("ExpanderArrow.qml", [
     ('"arrow-up-symbolic"', '"tray-chevron-up-symbolic"'),

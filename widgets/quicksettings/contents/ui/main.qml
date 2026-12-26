@@ -35,6 +35,7 @@ PlasmoidItem {
     readonly property alias handler: handler
     readonly property alias brightness: brightness
     readonly property alias night: night
+    readonly property string nightDetail: !night.properties.enabled ? "Não configurada" : night.active ? "Ligada" : "Suspensa"
     readonly property alias power: power
     readonly property alias inhibition: inhibition
     readonly property alias shell: shell
