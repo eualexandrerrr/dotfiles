@@ -607,6 +607,10 @@ etapa_servicos() {
         && ok "apply-screens, apply-panel e session-apps ligadas na sessao grafica" \
         || falha "units de sessao grafica nao habilitadas"
 
+    /usr/bin/systemctl --user enable termax.service >/dev/null 2>&1 \
+        && ok "termax.service habilitado: conversas e agentes voltam no login" \
+        || falha "termax.service nao habilitado"
+
     /usr/bin/systemctl --user enable claude-session.service >/dev/null 2>&1 \
         && ok "claude-session.service habilitado" \
         || falha "claude-session.service nao habilitado"

@@ -16,7 +16,7 @@ LISTA="${XDG_STATE_HOME:-$HOME/.local/state}/session-apps"
 # instalador porque reabrir no login e pedido de tela de update em cima do trabalho.
 # O ghostty ainda entra por outro motivo: ele nomeia o scope de
 # `app-ghostty-surface-transient-<pid>`, que nao e id de .desktop e o kstart nao abriria.
-IGNORAR='^(ghostty.*|org\.kde\.discover)$'
+IGNORAR='^(ghostty.*|termax|org\.kde\.discover)$'
 
 salvar() {
     mkdir -p "$(dirname "$LISTA")"

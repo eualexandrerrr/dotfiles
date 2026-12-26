@@ -1,0 +1,15 @@
+[Unit]
+Description=Abre o Termax no login, com as conversas e os agentes diarios
+After=graphical-session.target plasma-plasmashell.service apply-screens.service
+Before=claude-session.service session-apps.service
+ConditionPathExists=%h/.local/bin/termax
+
+[Service]
+Type=exec
+ExitType=cgroup
+WorkingDirectory=%h
+ExecCondition=/bin/sh -c '! /usr/bin/pgrep -u "$USER" -f "bin/termax$" >/dev/null'
+ExecStart=%h/.local/bin/termax
+
+[Install]
+WantedBy=graphical-session.target
