@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Alexandre Rangel" }],
+        "Category": "Date and Time",
+        "Description": "Clock with a calendar and the agenda",
+        "Description[pt_BR]": "Relógio com calendário e agenda",
+        "Icon": "preferences-system-time",
+        "Id": "org.kde.expressive.clock",
+        "License": "GPL-2.0-or-later",
+        "Name": "Clock",
+        "Name[pt_BR]": "Relógio"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

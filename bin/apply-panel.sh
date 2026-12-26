@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Barra de tarefas no estilo do Windows 11: embaixo, menu e icones no centro, bandeja e
-# relogio a direita. Monta uma vez por maquina; --force monta de novo.
+# Barra de tarefas embaixo: menu e icones no centro, painel rapido, relogio e bandeja a direita. Monta uma vez por maquina; --force monta de novo.
 set -uo pipefail
 
 ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
@@ -14,6 +13,8 @@ for _ in $(seq 1 60); do
     [[ "$(plasma 'print("pronto " + panels().length)')" == *"pronto "[1-9]* ]] && break
     sleep 1
 done
+
+"$(dirname "$(readlink -f "$0")")/apply-widgets.sh"
 
 js=$(cat <<'JS'
 var antigos = panels();
@@ -45,18 +46,11 @@ tarefas.writeConfig("iconSpacing", 1);
 tarefas.writeConfig("fill", false);
 tarefas.writeConfig("indicateAudioStreams", false);
 barra.addWidget("org.kde.plasma.panelspacer");
-var bandeja = barra.addWidget("org.kde.plasma.systemtray");
-bandeja.currentConfigGroup = ["General"];
-bandeja.writeConfig("hiddenItems", ["org.kde.plasma.mediacontroller"]);
-var relogio = barra.addWidget("org.kde.plasma.digitalclock");
-relogio.currentConfigGroup = ["Appearance"];
-relogio.writeConfig("autoFontAndSize", false);
-relogio.writeConfig("fontSize", 12);
-relogio.writeConfig("fontWeight", 400);
-var ponta = barra.addWidget("org.kde.plasma.minimizeall");
-ponta.currentConfigGroup = ["General"];
-ponta.writeConfig("icon", "tray-show-desktop-symbolic");
-if (tarefas && barra.widgetIds.length >= 7) {
+barra.addWidget("org.kde.expressive.quicksettings");
+barra.addWidget("org.kde.expressive.clock");
+barra.addWidget("org.kde.plasma.systemtray");
+barra.addWidget("org.kde.expressive.corner");
+if (tarefas && barra.widgetIds.length >= 8) {
     for (var i = 0; i < antigos.length; i++) antigos[i].remove();
     print("barra montada");
 } else {

@@ -520,8 +520,12 @@ etapa_painel() {
         && ok "previa das janelas menor, mais junta e sem espera" \
         || falha "nao consegui ajustar a previa das janelas"
 
+    "$DOTFILES_DIR/bin/apply-widgets.sh"
+    (( $? < 2 )) && ok "painel rapido, relogio com calendario e ponta da barra instalados" \
+        || falha "nao consegui instalar os widgets"
+
     "$DOTFILES_DIR/bin/apply-tray.sh" --force \
-        && ok "bandeja com icones menores do Fluent, sem o player de midia" \
+        && ok "bandeja so com a setinha dos programas em segundo plano" \
         || falha "nao consegui ajustar a bandeja"
 
     if command -v kwriteconfig6 >/dev/null 2>&1; then

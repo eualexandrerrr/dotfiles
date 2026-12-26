@@ -103,10 +103,56 @@ patch("main.qml", [
     ("autoSize: Plasmoid.configuration.scaleIconsToFit", "autoSize: false"),
     ("rowsOrColumns: autoSize ? 1 : Math.max(1, Math.min(count, Math.floor(gridThickness / (smallIconSize + Kirigami.Units.smallSpacing))))",
      "rowsOrColumns: 1"),
+    ("return value === PlasmaCore.Types.ActiveStatus;", "return false;"),
+    ("return value === PlasmaCore.Types.PassiveStatus",
+     """return backgroundItem(sourceModel, sourceModel.index(sourceRow, 0, sourceParent), value);"""),
+    ("    KItemModels.KSortFilterProxyModel {\n        id: activeModel", """    function backgroundItem(items, position, visibility) {
+        const read = name => items.data(position, items.KItemModels.KRoleNames.role(name));
+        const kind = read("itemType");
+        if (kind === "Plasmoid") {
+            return read("itemId") === "org.kde.plasma.cameraindicator" && visibility === PlasmaCore.Types.ActiveStatus;
+        }
+        return visibility === PlasmaCore.Types.ActiveStatus || visibility === PlasmaCore.Types.PassiveStatus;
+    }
+
+    KItemModels.KSortFilterProxyModel {
+        id: everyModel
+        Component.onCompleted: sourceModel = Plasmoid.systemTrayModel
+    }
+
+    KItemModels.KSortFilterProxyModel {
+        id: activeModel"""),
+    ("model: hiddenModel\n        delegate: Connections", "model: everyModel\n        delegate: Connections"),
+    ("mainLayout.implicitWidth + Kirigami.Units.smallSpacing", "34"),
+])
+patch("AbstractItem.qml", [
+    ("inHiddenLayout: effectiveStatus === PlasmaCore.Types.PassiveStatus", "inHiddenLayout: true"),
+    ("inVisibleLayout: effectiveStatus === PlasmaCore.Types.ActiveStatus", "inVisibleLayout: false"),
+])
+patch("HiddenItemsView.qml", [("readonly property int columns: 2", "readonly property int columns: 1")])
+patch("ExpandedRepresentation.qml", [
+    ("Layout.minimumWidth: Kirigami.Units.gridUnit * 24", "Layout.minimumWidth: systemTrayState.activeApplet ? Kirigami.Units.gridUnit * 24 : 320"),
+    ("Layout.minimumHeight: Kirigami.Units.gridUnit * 24",
+     "Layout.minimumHeight: systemTrayState.activeApplet ? Kirigami.Units.gridUnit * 24 : Math.max(1, hiddenLayout.itemCount) * hiddenLayout.cellHeight + 72\n    Layout.maximumWidth: systemTrayState.activeApplet ? -1 : Layout.minimumWidth\n    Layout.maximumHeight: systemTrayState.activeApplet ? -1 : Layout.minimumHeight"),
+    ('i18n("Status and Notifications")', '"Em segundo plano"'),
 ])
 patch("ExpanderArrow.qml", [
     ('"arrow-up-symbolic"', '"tray-chevron-up-symbolic"'),
     ('"arrow-down-symbolic"', '"tray-chevron-down-symbolic"'),
+    ("    Kirigami.Icon {\n        anchors.fill: parent\n", "    Kirigami.Icon {\n        anchors.centerIn: parent\n        width: 18\n        height: 18\n"),
+    ("    property bool wasExpanded\n", """    property bool wasExpanded
+
+    HoverHandler { id: hover }
+    Rectangle {
+        anchors.centerIn: parent
+        width: 34
+        height: 34
+        radius: 17
+        color: systemTrayState.expanded ? "#34324f" : hover.hovered ? "#24ffffff" : "transparent"
+        border.width: tooltip.activeFocus ? 2 : 0
+        border.color: "#b0aeff"
+    }
+"""),
 ])
 PY
 

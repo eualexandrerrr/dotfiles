@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Alexandre Rangel" }],
+        "Category": "Windows and Tasks",
+        "Description": "Click the edge of the panel to show the desktop",
+        "Description[pt_BR]": "Clique na ponta da barra para mostrar a área de trabalho",
+        "Icon": "user-desktop",
+        "Id": "org.kde.expressive.corner",
+        "License": "GPL-2.0-or-later",
+        "Name": "Panel Corner",
+        "Name[pt_BR]": "Ponta da barra"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

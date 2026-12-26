@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Alexandre Rangel" }],
+        "Category": "System Information",
+        "Description": "Network, sound, screen and notifications in one panel",
+        "Description[pt_BR]": "Rede, som, tela e notificações num painel só",
+        "Icon": "configure",
+        "Id": "org.kde.expressive.quicksettings",
+        "License": "GPL-2.0-or-later",
+        "Name": "Quick Settings",
+        "Name[pt_BR]": "Painel rápido"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
