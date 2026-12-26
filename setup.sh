@@ -125,6 +125,10 @@ etapa_chrome() {
         done
         xdg-settings set default-web-browser google-chrome.desktop 2>/dev/null
         ok "links abrem em aba do Chrome"
+        if [[ -f /usr/share/applications/org.qbittorrent.qBittorrent.desktop ]]; then
+            xdg-mime default org.qbittorrent.qBittorrent.desktop x-scheme-handler/magnet application/x-bittorrent 2>/dev/null \
+                && ok "magnet e .torrent abrem no qBittorrent"
+        fi
     else
         falha "xdg-mime nao instalado"
     fi

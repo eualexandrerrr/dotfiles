@@ -64,6 +64,7 @@ gvfs-mtp
 [repo-oficial:visualizadores]
 qalculate-gtk
 mpv
+qbittorrent
 tesseract-data-eng
 
 [repo-oficial:desktop]
