@@ -342,6 +342,8 @@ etapa_arquivos() {
         kwriteconfig6 --file dolphinrc --group General --key GlobalViewProps true
         kwriteconfig6 --file dolphinrc --group General --key ShowFullPath true
         kwriteconfig6 --file dolphinrc --group General --key ShowStatusBar FullWidth
+        kwriteconfig6 --file dolphinrc --group General --key RememberOpenedTabs false
+        kwriteconfig6 --file dolphinrc --group General --key HomeUrl "$HOME"
         kwriteconfig6 --file dolphinrc --group DetailsMode --key IconSize 16
         kwriteconfig6 --file dolphinrc --group DetailsMode --key PreviewSize 16
         kwriteconfig6 --file dolphinrc --group IconsMode --key IconSize 96
