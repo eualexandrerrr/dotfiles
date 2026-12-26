@@ -61,7 +61,10 @@ patch("ToolTipInstance.qml", [
     ("asynchronous: true", "asynchronous: false"),
 ])
 patch("TaskBadgeOverlay.qml", [
-    ("        id: badgeRect\n", '        id: badgeRect\n\n        customColor: "#b01c2b"\n        customTextColor: "#ffffff"\n        background: Rectangle {\n            radius: height / 2\n            color: badgeRect.customColor\n        }\n'),
+    ("        id: badgeRect\n", '        id: badgeRect\n\n        customColor: "#b01c2b"\n        customTextColor: "#ffffff"\n        background: Rectangle {\n            radius: height / 2\n            color: badgeRect.customColor\n        }\n        contentItem: Text {\n            text: badgeRect.text\n            color: badgeRect.customTextColor\n            font: badgeRect.font\n            renderType: Text.NativeRendering\n            horizontalAlignment: Text.AlignHCenter\n            verticalAlignment: Text.AlignVCenter\n        }\n        implicitWidth: Math.max(implicitHeight, implicitContentWidth + (text.length > 1 ? 6 : 0))\n        implicitHeight: font.pixelSize + 4\n'),
+    ("padding: Math.floor(root.badgeScaleFactor * 2)", "padding: 0"),
+    ("font.pointSize: Math.floor((Kirigami.Theme.smallFont.pointSize * root.badgeScaleFactor))",
+     "font.pixelSize: Math.max(11, Math.round(root.height * 0.34))\n        font.weight: Font.Bold"),
 ])
 
 for path in root.glob("*.qml"):
