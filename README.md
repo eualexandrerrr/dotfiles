@@ -156,6 +156,7 @@ anything.
 
 The current look follows Material 3 Expressive and is built on these projects:
 
+- GPU light registers (`gpu-lights-off`): [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB), GPLv2.
 - [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) by Google, OFL 1.1, in `vendor/google-sans-flex/`.
 - [Material Symbols](https://github.com/google/material-design-icons) by Google, Apache-2.0, in `vendor/material-symbols/`.
 - [KDE Plasma](https://invent.kde.org/plasma): the widgets in `widgets/`, the screens in `screens/`

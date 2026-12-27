@@ -153,6 +153,7 @@ menu do live reinstala os dotfiles sem formatar nada.
 
 O visual atual segue o Material 3 Expressive e parte destes projetos:
 
+- Registradores da luz da placa de vídeo (`gpu-lights-off`): [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB), GPLv2.
 - [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) do Google, OFL 1.1, em `vendor/google-sans-flex/`.
 - [Material Symbols](https://github.com/google/material-design-icons) do Google, Apache-2.0, em `vendor/material-symbols/`.
 - [KDE Plasma](https://invent.kde.org/plasma): os widgets em `widgets/`, as telas em `screens/`

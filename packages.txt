@@ -38,6 +38,7 @@ linux-zen
 linux-firmware
 linux-zen-headers
 mesa
+i2c-tools
 nvidia-open-dkms
 nvidia-settings
 nvidia-utils

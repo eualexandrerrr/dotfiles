@@ -32,7 +32,8 @@ desligar, Alt+Tab, volume na tela). O visual antigo volta com `bin/desktop-look.
 Fonte de widget e de tela entra por copia, nunca por stow: o KPackage recusa link para fora do pacote.
 
 Placa-mae ASUS TUF Gaming B550M-PLUS, sem wifi e sem bluetooth. A **RTX 3090 e a unica placa de
-video** e desenha os dois monitores, por DisplayPort. A RX 550, a VM Windows com passthrough e o
+video** e desenha os dois monitores, por DisplayPort. Ele nao gosta
+de RGB: a luz dela fica sempre apagada pelo `gpu-lights-off.service` (ao ligar e ao voltar da suspensao). A RX 550, a VM Windows com passthrough e o
 RedM local sairam em 24/12/2026, junto com os outros nove desktops e a configuracao do COSMIC.
 Se um dia precisar, esta tudo no historico do git, no commit anterior a essa limpeza.
 

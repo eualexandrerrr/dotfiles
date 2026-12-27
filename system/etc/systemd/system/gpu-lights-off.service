@@ -1,0 +1,11 @@
+[Unit]
+Description=Turn off the RGB lights of the NVIDIA GPU
+ConditionPathExists=/usr/bin/i2cset
+After=nvidia-persistenced.service nvidia-resume.service systemd-suspend.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gpu-lights-off
+
+[Install]
+WantedBy=multi-user.target systemd-suspend.service

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CHIP=0x49
+MODE=0xe0
+CONTROL=0x60
+
+modprobe i2c-dev
+
+for gpu in /sys/bus/pci/devices/*; do
+    [[ "$(cat "$gpu/vendor" "$gpu/device" "$gpu/subsystem_vendor" "$gpu/subsystem_device" | xargs)" == "0x10de 0x2204 0x10b0 0x2204" ]] || continue
+    for name in "$gpu"/i2c-*/name; do
+        [[ -r $name && "$(<"$name")" == "NVIDIA i2c adapter 1 at"* ]] || continue
+        bus="$(basename "$(dirname "$name")")"
+        bus="${bus#i2c-}"
+        for _ in {1..20}; do
+            [[ -e /dev/i2c-$bus ]] && break
+            sleep 0.5
+        done
+        first="$(i2cget -y "$bus" "$CHIP" 0x00 b)"
+        mode="$(i2cget -y "$bus" "$CHIP" "$MODE" b)"
+        if [[ $first != 0x00 ]] || (( mode >= 5 )); then
+            echo "controlador de luz desconhecido em i2c-$bus" >&2
+            exit 1
+        fi
+        i2cset -y "$bus" "$CHIP" "$MODE" 0x00 b
+        i2cset -y "$bus" "$CHIP" "$CONTROL" 0x00 b
+        [[ "$(i2cget -y "$bus" "$CHIP" "$MODE" b)$(i2cget -y "$bus" "$CHIP" "$CONTROL" b)" == 0x000x00 ]]
+        echo "luzes da placa de video desligadas"
+        exit 0
+    done
+done
+echo "placa sem controlador de luz conhecido, nada a fazer"

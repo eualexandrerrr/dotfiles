@@ -388,6 +388,10 @@ etapa_sistema() {
         sudo systemctl enable --now gpu-clocks.service >/dev/null 2>&1 \
             && ok "placa de video com clock minimo (tela sem engasgo)" \
             || falha "gpu-clocks.service nao ligou"
+        sudo systemctl enable gpu-lights-off.service >/dev/null 2>&1 \
+            && sudo systemctl restart gpu-lights-off.service \
+            && ok "luzes da placa de video desligadas" \
+            || falha "gpu-lights-off.service nao ligou"
     fi
 
     # Sem isso o Xwayland nasce com teclado us e o ABNT2 some dentro de app X11 (Wine).
