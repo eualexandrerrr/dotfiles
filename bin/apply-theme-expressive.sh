@@ -57,7 +57,7 @@ set_key kwinrc org.kde.kdecoration2 theme Expressive
 set_key kwinrc org.kde.expressive Radius 12
 set_key kwinrc org.kde.kdecoration2 ButtonsOnLeft ""
 set_key kwinrc org.kde.kdecoration2 ButtonsOnRight IAX
-set_key kwinrc Windows BorderlessMaximizedWindows true
+set_key kwinrc Windows BorderlessMaximizedWindows false
 
 set_key plasmarc Theme name expressive
 
