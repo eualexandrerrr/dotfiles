@@ -13,6 +13,9 @@ install -Dm644 "$DOTFILES_DIR/kwin/$ID/contents/code/main.js" "$destino/contents
 modelo="$(sed -n 's/^principal=//p' "$DOTFILES_DIR/screens.conf" | head -1)"
 kwriteconfig6 --file kwinrc --group "Script-$ID" --key MainModel "${modelo##* }"
 kwriteconfig6 --file kwinrc --group Plugins --key "${ID}Enabled" true
+kwriteconfig6 --file kwinrc --group Effect-overview --key BorderActivate 9
+kwriteconfig6 --file kwinrc --group EdgeBarrier --key EdgeBarrier 0
+kwriteconfig6 --file kwinrc --group EdgeBarrier --key CornerBarrier --type bool false
 
 qdbus6 org.kde.KWin /KWin >/dev/null 2>&1 || exit 0
 
@@ -24,6 +27,7 @@ atalho() {
 atalho "Show Desktop" "Espiar área de trabalho" 0
 qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$ID" >/dev/null 2>&1
 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect overview >/dev/null 2>&1
 for _ in $(seq 1 20); do
     [[ "$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded "$ID" 2>/dev/null)" == true ]] && break
     sleep 0.5
