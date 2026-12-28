@@ -1,0 +1,12 @@
+[Unit]
+Description=Ponte do Termax com o celular, so pelo Tailscale
+ConditionPathExists=%h/.local/bin/termax
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.local/bin/termax --ponte
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target
