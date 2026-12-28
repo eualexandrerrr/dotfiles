@@ -5,6 +5,8 @@ const UNTOUCHED = ["ricepanel", "plasmashell", "spectacle", "org.kde.spectacle"]
 const QUIET = "chrome-sessions";
 
 let minimized = [];
+let restoring = false;
+let lastOwn = null;
 
 function matches(window, names) {
     return names.includes(String(window.resourceClass).toLowerCase());
@@ -34,6 +36,56 @@ function keepCalm(window) {
     window.demandsAttentionChanged.connect(() => calm(window));
     window.desktopFileNameChanged.connect(() => calm(window));
     calm(window);
+}
+
+function isQuiet(window) {
+    return window.desktopFileName === QUIET && window.normalWindow && !window.transientFor;
+}
+
+function overPanel() {
+    const { x, y } = workspace.cursorPos;
+    return workspace.windowList().some(window => {
+        const area = window.frameGeometry;
+        return (window.dock || matches(window, ["plasmashell", "ricepanel"])) &&
+            !window.desktopWindow && !window.minimized && !window.hidden &&
+            x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
+    });
+}
+
+// The sessions' Chrome raises itself on every page it opens; only a click on the panel may show it.
+function keepMinimized(window) {
+    let started = false;
+    const hide = () => {
+        window.minimized = true;
+        window.skipSwitcher = true;
+        if (lastOwn && !lastOwn.minimized && workspace.windowList().includes(lastOwn)) {
+            workspace.activeWindow = lastOwn;
+        }
+    };
+    const start = () => {
+        if (!started && isQuiet(window)) {
+            started = true;
+            hide();
+        }
+    };
+    window.minimizedChanged.connect(() => {
+        if (!started) {
+            return;
+        }
+        if (window.minimized || restoring || overPanel()) {
+            window.skipSwitcher = window.minimized;
+        } else {
+            hide();
+        }
+    });
+    window.desktopFileNameChanged.connect(start);
+    start();
+}
+
+function rememberOwn(window) {
+    if (window && window.normalWindow && window.desktopFileName !== QUIET) {
+        lastOwn = window;
+    }
 }
 
 function isQuietPopup(window) {
@@ -82,9 +134,11 @@ function toggleMinimizeAll() {
     const alive = workspace.windowList();
     const restore = minimized.filter(window => alive.includes(window));
     minimized = [];
+    restoring = true;
     for (const window of restore) {
         window.minimized = false;
     }
+    restoring = false;
     if (restore.length) {
         workspace.activeWindow = restore[restore.length - 1];
     }
@@ -99,5 +153,9 @@ workspace.windowAdded.connect(window => {
 });
 workspace.windowActivated.connect(() => workspace.windowList().forEach(hidePopup));
 workspace.windowAdded.connect(openOnMain);
+rememberOwn(workspace.activeWindow);
+workspace.windowActivated.connect(rememberOwn);
+workspace.windowList().forEach(keepMinimized);
+workspace.windowAdded.connect(keepMinimized);
 registerShortcut("dotfiles-minimize-all", "Minimizar tudo menos o RicePanel", "Meta+D", toggleMinimizeAll);
 registerShortcut("dotfiles-minimize-all-alt", "Minimizar tudo menos o RicePanel (Alt+D)", "Alt+D", toggleMinimizeAll);

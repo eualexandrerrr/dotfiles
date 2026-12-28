@@ -12,7 +12,7 @@ HOME = os.path.expanduser("~")
 PROXY = f"{HOME}/.dotfiles/bin/mcp-lazy.py"
 PYTHON = "/usr/bin/python3"
 CONFIGS = (f"{HOME}/.claude.json", f"{HOME}/.claude1/.claude.json")
-STATEFUL = {"playwright", "chrome-devtools", "maestro", "whatsapp"}
+STATEFUL = {"maestro", "whatsapp"}
 PER_DIR = {"firebase"}
 EXTRA_ARGS = {
     "playwright": [f"--config={HOME}/.dotfiles/bin/playwright-mcp.json"],
@@ -20,9 +20,13 @@ EXTRA_ARGS = {
 }
 
 
+def idle_for(name):
+    return "3600" if name in STATEFUL else "600"
+
+
 def wrap(name, server):
     command = shutil.which(server["command"]) or server["command"]
-    flags = ["--idle", "3600" if name in STATEFUL else "600"]
+    flags = ["--idle", idle_for(name)]
     if name in PER_DIR:
         flags.append("--per-dir")
     return {**server, "command": PYTHON,
@@ -53,7 +57,9 @@ def main():
                 continue
             args = config["mcpServers"][name]["args"]
             missing = [arg for arg in EXTRA_ARGS.get(name, []) if arg not in args]
-            if missing:
+            idle = args.index("--idle") + 1
+            if missing or args[idle] != idle_for(name):
+                args[idle] = idle_for(name)
                 args.extend(missing)
                 changed.append(name)
         if not changed:
