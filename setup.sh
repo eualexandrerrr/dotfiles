@@ -620,7 +620,7 @@ etapa_servicos() {
         || falha "termax.service nao habilitado"
 
     /usr/bin/systemctl --user enable termax-bridge.service >/dev/null 2>&1 \
-        && ok "termax-bridge.service habilitado: conversas do Termax no celular, so pelo Tailscale" \
+        && ok "termax-bridge.service habilitado: conversas do Termax no celular" \
         || falha "termax-bridge.service nao habilitado"
 
     /usr/bin/systemctl --user enable claude-session.service >/dev/null 2>&1 \

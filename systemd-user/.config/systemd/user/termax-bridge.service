@@ -1,5 +1,5 @@
 [Unit]
-Description=Ponte do Termax com o celular, so pelo Tailscale
+Description=Ponte do Termax com o celular
 ConditionPathExists=%h/.local/bin/termax
 StartLimitIntervalSec=0
 

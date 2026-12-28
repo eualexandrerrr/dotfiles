@@ -148,7 +148,6 @@ python-boto3
 python-google-auth
 python-pyjwt
 python-requests
-tailscale
 
 [repo-oficial:ia-local]
 ollama-cuda
