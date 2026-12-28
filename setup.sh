@@ -643,6 +643,11 @@ etapa_servicos() {
             || falha "backup-ligafoot-db.timer nao habilitado"
     fi
 
+    systemd-tmpfiles --user --create claude-tmp.conf >/dev/null 2>&1
+    /usr/bin/systemctl --user enable --now systemd-tmpfiles-setup.service systemd-tmpfiles-clean.timer >/dev/null 2>&1 \
+        && ok "temporarios do Claude no disco, limpos apos 3 dias" \
+        || falha "limpeza dos temporarios do Claude nao habilitada"
+
     if [[ -f "$HOME/Claude/ferramentas/temporarios/temporarios.mjs" ]]; then
         /usr/bin/systemctl --user enable --now temp-cleanup.timer >/dev/null 2>&1 \
             && ok "temp-cleanup.timer habilitado" \

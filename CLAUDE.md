@@ -81,7 +81,14 @@ e a particao `Files`, que a opcao 3 da ISO nao formata, o que ja foi
 baixado e o que ja foi compilado atravessam a reinstalacao: o pacman so busca o que mudou de
 versao, e o `install_aur` compara a versao publicada no AUR com o `.pkg.tar.zst` guardado e
 instala com `pacman -U` quando bate, caindo no `paru` so quando mudou. O `paccache.timer`
-ganha um drop-in pra podar esses dois caches em vez de `/var/cache/pacman/pkg`.
+ganha um drop-in pra podar esses dois caches em vez de `/var/cache/pacman/pkg`. O drop-in
+tambem libera a pasta: o servico original roda com `ProtectHome=yes` e nao enxerga a `/home`.
+
+## Temporarios do Claude
+
+`CLAUDE_CODE_TMPDIR` (no `.zshrc`) aponta pra `/var/tmp/claude-$UID`, no disco do sistema. O padrao
+e `/tmp`, que e RAM: em 28/12/2026 as sessoes tinham 18 GB la. A regra fica em
+`user-tmpfiles.d/claude-tmp.conf` e apaga o que passar de 3 dias sem gravacao.
 
 `packages.txt` e a base; os pacotes do Plasma ficam em `packages/kde.txt`.
 

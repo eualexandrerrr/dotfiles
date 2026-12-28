@@ -35,6 +35,7 @@ source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 export BROWSER="google-chrome-stable"
 export TERMINAL="ghostty"
 export EDITOR="micro"
+export CLAUDE_CODE_TMPDIR="/var/tmp/claude-$UID"
 
 # Aliases
 alias poweroff="sudo poweroff"
