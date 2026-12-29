@@ -1,4 +1,5 @@
 const MAIN_MODEL = readConfig("MainModel", "XG27ACS").toString();
+const PANEL_MODEL = readConfig("PanelModel", "ULTRAGEAR").toString();
 const PINNED = ["ricepanel"];
 const UNTOUCHED = ["ricepanel", "plasmashell", "spectacle", "org.kde.spectacle"];
 
@@ -12,18 +13,79 @@ function matches(window, names) {
     return names.includes(String(window.resourceClass).toLowerCase());
 }
 
+function isScreen(screen, model) {
+    return `${screen.model} ${screen.name}`.includes(model);
+}
+
 function mainScreen() {
-    return workspace.screens.find(screen => screen.model.includes(MAIN_MODEL));
+    return workspace.screens.find(screen => isScreen(screen, MAIN_MODEL));
+}
+
+function belongsOnMain(window) {
+    return window.managed && !window.specialWindow && !matches(window, UNTOUCHED);
 }
 
 function openOnMain(window) {
-    if (!window.managed || window.specialWindow || matches(window, UNTOUCHED)) {
-        return;
-    }
     const screen = mainScreen();
-    if (screen && window.output !== screen) {
+    if (screen && belongsOnMain(window) && window.output !== screen) {
         workspace.sendClientToScreen(window, screen);
     }
+}
+
+let parked = [];
+let settled = [];
+const settling = new QTimer();
+settling.singleShot = true;
+settling.interval = 300;
+settling.timeout.connect(keepPanelAlone);
+
+function settle() {
+    settling.start();
+}
+
+function onPanel(window) {
+    return window.output && isScreen(window.output, PANEL_MODEL);
+}
+
+function keepPanelAlone() {
+    const windows = workspace.windowList();
+    const main = mainScreen();
+    windows.filter(window => window.dock).forEach(window => {
+        window.opacity = !main && onPanel(window) ? 0 : 1;
+    });
+    if (!main) {
+        for (const window of windows) {
+            if (belongsOnMain(window) && onPanel(window) && !settled.includes(window)) {
+                settled.push(window);
+                if (window.minimizable && !window.minimized) {
+                    parked.push(window);
+                    window.minimized = true;
+                }
+            }
+        }
+        return;
+    }
+    windows.filter(window => onPanel(window) && !window.move && !window.resize).forEach(openOnMain);
+    const back = parked.filter(window => windows.includes(window) && window.minimized);
+    parked = [];
+    settled = [];
+    if (back.length) {
+        restoring = true;
+        const order = workspace.stackingOrder;
+        back.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+        for (const window of back) {
+            window.minimized = false;
+        }
+        restoring = false;
+        if (lastOwn && back.includes(lastOwn)) {
+            workspace.activeWindow = lastOwn;
+        }
+    }
+}
+
+function watchScreen(window) {
+    window.outputChanged.connect(settle);
+    window.interactiveMoveResizeFinished.connect(settle);
 }
 
 function calm(window) {
@@ -153,6 +215,11 @@ workspace.windowAdded.connect(window => {
 });
 workspace.windowActivated.connect(() => workspace.windowList().forEach(hidePopup));
 workspace.windowAdded.connect(openOnMain);
+workspace.windowList().forEach(watchScreen);
+workspace.windowAdded.connect(watchScreen);
+workspace.windowAdded.connect(settle);
+workspace.screensChanged.connect(settle);
+settle();
 rememberOwn(workspace.activeWindow);
 workspace.windowActivated.connect(rememberOwn);
 workspace.windowList().forEach(keepMinimized);

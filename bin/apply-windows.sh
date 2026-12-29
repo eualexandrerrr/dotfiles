@@ -12,6 +12,8 @@ install -Dm644 "$DOTFILES_DIR/kwin/$ID/contents/code/main.js" "$destino/contents
 
 modelo="$(sed -n 's/^principal=//p' "$DOTFILES_DIR/screens.conf" | head -1)"
 kwriteconfig6 --file kwinrc --group "Script-$ID" --key MainModel "${modelo##* }"
+painel="$(sed -n 's/^vertical=//p' "$DOTFILES_DIR/screens.conf" | head -1)"
+kwriteconfig6 --file kwinrc --group "Script-$ID" --key PanelModel "${painel##* }"
 kwriteconfig6 --file kwinrc --group Plugins --key "${ID}Enabled" true
 kwriteconfig6 --file kwinrc --group Effect-overview --key BorderActivate 9
 kwriteconfig6 --file kwinrc --group EdgeBarrier --key EdgeBarrier 0
