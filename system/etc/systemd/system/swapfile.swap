@@ -1,0 +1,10 @@
+[Unit]
+Description=Overflow swap on disk, used only after zram is full
+ConditionPathExists=/swapfile
+
+[Swap]
+What=/swapfile
+Priority=10
+
+[Install]
+WantedBy=multi-user.target

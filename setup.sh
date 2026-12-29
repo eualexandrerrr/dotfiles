@@ -383,6 +383,17 @@ etapa_sistema() {
     sudo sysctl --system >/dev/null 2>&1
     sudo systemd-tmpfiles --create /etc/tmpfiles.d/99-desempenho.conf >/dev/null 2>&1
 
+    if [[ ! -e /swapfile && $(findmnt -no FSTYPE /) == ext4 ]]; then
+        sudo fallocate -l 32G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile >/dev/null \
+            || { sudo rm -f /swapfile; falha "nao criou /swapfile"; }
+    fi
+    if [[ -e /swapfile ]]; then
+        sudo systemctl daemon-reload
+        sudo systemctl enable --now swapfile.swap >/dev/null 2>&1 \
+            && ok "reserva de memoria no disco (32 GB, depois do zram)" \
+            || falha "swapfile.swap nao ligou"
+    fi
+
     if grep -qsx 0x10de /sys/bus/pci/devices/*/vendor; then
         sudo systemctl daemon-reload
         sudo systemctl enable --now gpu-clocks.service >/dev/null 2>&1 \
