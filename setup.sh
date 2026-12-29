@@ -648,6 +648,9 @@ etapa_servicos() {
         && ok "apply-screens.timer habilitado" \
         || falha "apply-screens.timer nao habilitado"
 
+    /usr/bin/systemctl --user enable --now shortcuts-guard.service >/dev/null 2>&1 \
+        && ok "Alt+Tab e atalhos do KWin religados sozinhos" \
+        || falha "shortcuts-guard.service nao ligou"
     /usr/bin/systemctl --user enable --now screens-off-mute.service >/dev/null 2>&1 \
         && ok "som muda com as telas desligadas" \
         || falha "screens-off-mute.service nao habilitado"

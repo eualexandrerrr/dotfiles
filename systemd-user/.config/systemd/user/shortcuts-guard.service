@@ -1,0 +1,12 @@
+[Unit]
+Description=Bring Alt+Tab and the KWin shortcuts back when a nested KWin turns them off
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.dotfiles/bin/shortcuts-guard.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target
