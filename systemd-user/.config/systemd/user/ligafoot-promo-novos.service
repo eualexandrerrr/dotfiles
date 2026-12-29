@@ -5,5 +5,5 @@ Documentation=file:%h/Claude/retomada-linux/PROMOCAO.md
 [Service]
 Type=oneshot
 WorkingDirectory=%h/Apps/mobile/LigaFootApp
-ExecStart=/usr/bin/python scripts/promo/campanhaBR.py novos --enviar --log .tmp/promo/campanhaBR.log
+ExecStart=/usr/bin/python scripts/promo/novos29.py novos --log .tmp/promo/novos29.log
 TimeoutStartSec=1500

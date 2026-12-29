@@ -2,7 +2,8 @@
 Description=LigaFoot promo novos
 
 [Timer]
-OnCalendar=*:00,30
+OnCalendar=*:0/2
+AccuracySec=5s
 
 [Install]
 WantedBy=timers.target
