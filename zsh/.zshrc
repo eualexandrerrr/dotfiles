@@ -87,6 +87,9 @@ if command -v claude >/dev/null 2>&1; then
     x1() { x "$@"; }
     x2() { _claude_sync; env -u CLAUDE_CONFIG_DIR claude --dangerously-skip-permissions --effort medium "$@"; _claude_sync; }
 fi
+if command -v codex >/dev/null 2>&1; then
+    g() { codex "$@"; }
+fi
 command -v zoxide  >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 command -v mise    >/dev/null 2>&1 && eval "$(mise activate zsh)"
 # Depois do fzf de proposito: o atuin fica com o Ctrl+R, o fzf com o Ctrl+T.
