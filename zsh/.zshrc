@@ -88,6 +88,14 @@ if command -v claude >/dev/null 2>&1; then
     x2() { _claude_sync; env -u CLAUDE_CONFIG_DIR claude --dangerously-skip-permissions --effort medium "$@"; _claude_sync; }
 fi
 if command -v codex >/dev/null 2>&1; then
+    codex() {
+        (( ${@[(I)--no-daemon]} )) && { command codex "$@"; return; }
+        case "$1" in
+            resume|fork) command codex "$1" --no-daemon "${@:2}" ;;
+            agents|exec|e|review|login|logout|mcp|plugin|app-server|remote-control|completion|update|doctor|sandbox|debug|queue|archive|delete|unarchive|migrate-*|exec-server|features|help|-h|--help|-V|--version) command codex "$@" ;;
+            *) command codex --no-daemon "$@" ;;
+        esac
+    }
     g() { codex "$@"; }
 fi
 command -v zoxide  >/dev/null 2>&1 && eval "$(zoxide init zsh)"
