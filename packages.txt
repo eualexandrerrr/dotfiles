@@ -101,6 +101,7 @@ hyperfine
 lazygit
 nano
 micro
+openai-codex
 procs
 ripgrep
 sd
