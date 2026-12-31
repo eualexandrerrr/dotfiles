@@ -62,6 +62,11 @@ Item {
         return found ? found.curto : "";
     }
 
+    function receive(state) {
+        if (!house || !house.ordem || !state.ordem || state.ordem >= house.ordem) {
+            house = state;
+        }
+    }
     function refresh() {
         if (reading) {
             return;
@@ -69,7 +74,7 @@ Item {
         reading = true;
         shell.run(helper + " estado", out => {
             reading = false;
-            house = parse(out);
+            receive(parse(out));
             refreshSpending();
         });
     }
@@ -99,15 +104,22 @@ Item {
 
     function change(button, on) {
         const key = button.id + "|" + button.codigo;
-        if (pending[key] !== undefined) {
-            return;
-        }
+        const busy = pending[key] !== undefined;
         failure = "";
         pending = Object.assign({}, pending, { [key]: on });
+        if (!busy) {
+            send(button, key, on);
+        }
+    }
+    function send(button, key, on) {
         shell.run(helper + (on ? " ligar " : " desligar ") + quote(button.id) + " " + quote(button.codigo), out => {
             const result = parse(out);
             if (result.estado) {
-                house = result.estado;
+                receive(result.estado);
+            }
+            if (result.ok && pending[key] !== on) {
+                send(button, key, pending[key]);
+                return;
             }
             const left = Object.assign({}, pending);
             delete left[key];

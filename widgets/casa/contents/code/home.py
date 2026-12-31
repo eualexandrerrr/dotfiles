@@ -284,7 +284,6 @@ def botoes(aparelhos):
                 "id": a["id"], "codigo": t["codigo"], "grupo": g, "categoria": a["categoria"], "comodo": a.get("comodo", ""),
                 "nome": f"{curto}, {t['nome']}" if t["nome"] else curto,
                 "estado": "sem_conexao" if not a.get("conectado") else "ligado" if ligada else "desligado" if ligada is False else "sem_dado",
-                "confirmar": g == "ares" or a["categoria"] == "dlq",
             })
     vezes = {}
     for b in todos:
@@ -320,6 +319,7 @@ def resumo(cache, situacao="ok", erro=""):
     ligados = [b for b in todos if b["estado"] == "ligado"]
     return {
         "situacao": situacao, "erro": erro, "em": cache.get("lido", 0), "lido": bool(cache.get("lido")),
+        "ordem": time.time_ns() // 1000,
         **{g: [b for b in todos if b["grupo"] == g] for g in ORDEM},
         "situacoes": situacoes(aparelhos),
         "ligados": [{"nome": b["nome"], "grupo": b["grupo"]} for b in ligados],

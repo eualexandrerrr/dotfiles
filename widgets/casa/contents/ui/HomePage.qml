@@ -8,7 +8,6 @@ Page {
 
     property var control
     property bool moving: false
-    signal askOff(var buttons)
     signal openSpending()
 
     readonly property var house: control ? control.house : null
@@ -21,12 +20,7 @@ Page {
     back: false
 
     function press(button) {
-        const on = button.estado !== "ligado";
-        if (!on && button.confirmar) {
-            askOff([button]);
-        } else {
-            control.change(button, on);
-        }
+        control.change(button, button.estado !== "ligado");
     }
     function detailOf(button) {
         if (button.estado === "sem_conexao") {
@@ -97,13 +91,7 @@ Page {
                     Accessible.name: text
                     Keys.onReturnPressed: clicked()
                     Keys.onEnterPressed: clicked()
-                    onClicked: {
-                        if (section.lit.some(b => b.confirmar)) {
-                            page.askOff(section.lit);
-                        } else {
-                            section.lit.forEach(b => page.control.change(b, false));
-                        }
-                    }
+                    onClicked: section.lit.forEach(b => page.control.change(b, false))
                     background: Rectangle {
                         radius: 16
                         color: all.hovered && all.enabled ? "#303030" : "transparent"
