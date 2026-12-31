@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Alexandre Rangel" }],
+        "Category": "Utilities",
+        "Description": "Lights, air conditioners and energy spending of the house",
+        "Description[pt_BR]": "Luzes, ares e gasto de energia da casa",
+        "Icon": "go-home",
+        "Id": "org.kde.expressive.casa",
+        "License": "GPL-2.0-or-later",
+        "Name": "Home",
+        "Name[pt_BR]": "Casa"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

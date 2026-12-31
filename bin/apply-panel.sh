@@ -48,6 +48,7 @@ tarefas.writeConfig("fill", false);
 tarefas.writeConfig("indicateAudioStreams", false);
 barra.addWidget("org.kde.plasma.panelspacer");
 barra.addWidget("org.kde.expressive.quicksettings");
+barra.addWidget("org.kde.expressive.casa");
 barra.addWidget("org.kde.expressive.clock");
 semMidia(barra.addWidget("org.kde.plasma.systemtray"));
 barra.addWidget("org.kde.expressive.corner");
