@@ -69,14 +69,16 @@ alias dot="$HOME/.dotfiles/bin/dot.sh"
 [[ -f "$HOME/MichiganRoleplay/DeployFiles/deploy.mjs" ]] && \
     alias deploy="noglob node $HOME/MichiganRoleplay/DeployFiles/deploy.mjs"
 
-command -v eza     >/dev/null 2>&1 && alias ls="eza --icons --group-directories-first"
-command -v eza     >/dev/null 2>&1 && alias ll="eza -lah --icons --group-directories-first --git"
-command -v eza     >/dev/null 2>&1 && alias lt="eza --tree --level=2 --icons"
-command -v bat     >/dev/null 2>&1 && alias cat="bat --plain"
-command -v lazygit >/dev/null 2>&1 && alias lg="lazygit"
-command -v dust    >/dev/null 2>&1 && alias du="dust"
-command -v duf     >/dev/null 2>&1 && alias df="duf"
-command -v procs   >/dev/null 2>&1 && alias ps="procs"
+if [[ -t 0 ]]; then
+    command -v eza     >/dev/null 2>&1 && alias ls="eza --icons --group-directories-first"
+    command -v eza     >/dev/null 2>&1 && alias ll="eza -lah --icons --group-directories-first --git"
+    command -v eza     >/dev/null 2>&1 && alias lt="eza --tree --level=2 --icons"
+    command -v bat     >/dev/null 2>&1 && alias cat="bat --plain"
+    command -v lazygit >/dev/null 2>&1 && alias lg="lazygit"
+    command -v dust    >/dev/null 2>&1 && alias du="dust"
+    command -v duf     >/dev/null 2>&1 && alias df="duf"
+    command -v procs   >/dev/null 2>&1 && alias ps="procs"
+fi
 
 # x: Claude Code sem parar pra pedir permissao a cada ferramenta. Sem --model de
 # proposito: assim obedece o "model" do ~/.claude/settings.json (hoje opus[1m],
