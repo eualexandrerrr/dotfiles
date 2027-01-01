@@ -39,7 +39,8 @@ ORDEM = ["luzes", "ares", "outros"]
 MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
 TARIFA_PADRAO = 1.07
 VALE_CASAS = 3600
-VALE_LISTA = 300
+VALE_LISTA = 1800
+LIMITES = ("429", "1110", "1111", "1113", "1199")
 FIRMA_COMANDO = 8
 
 NAO_EXISTE = "Esse aparelho não está mais na conta."
@@ -132,7 +133,7 @@ class Tuya:
         self._abridor = ABRIDOR if falso else ABRIDOR_REDE
 
     def pedir(self, caminho, corpo=None):
-        if pausado():
+        if corpo is None and pausado():
             raise Falha(MUITAS, "pausa")
         tentativas = 0
         while True:
@@ -156,9 +157,15 @@ class Tuya:
                 tentativas += 1
                 time.sleep(0.5)
                 continue
-            return self._ler(status, texto, espera)
+            try:
+                return self._ler(status, texto, espera, caminho)
+            except Falha as e:
+                if corpo is None or e.codigo not in LIMITES[1:] or tentativas >= 2:
+                    raise
+                tentativas += 1
+                time.sleep(0.7 * tentativas)
 
-    def _ler(self, status, texto, espera):
+    def _ler(self, status, texto, espera, caminho=""):
         if 300 <= status < 400:
             raise Falha("A Tuya mandou para outro endereço e a consulta parou aí.")
         try:
@@ -170,7 +177,11 @@ class Tuya:
             return resposta.get("result")
         codigo = re.sub(r"[^0-9]", "", str(resposta.get("code", "")))[:12]
         aviso = str(resposta.get("msg", "")).lower()
-        cota = codigo in ("28841004", "28841002") or "quota" in aviso or "frequen" in aviso or "too many" in aviso
+        cota = codigo in ("28841004", "28841002") or "quota" in aviso
+        if codigo in LIMITES[1:] or not cota and ("frequen" in aviso or "too many" in aviso):
+            if caminho.endswith("/detail"):
+                pausar(120)
+            raise Falha(MUITAS, "pausa", codigo or LIMITES[-1])
         if status == 429 or codigo == "429" or cota:
             try:
                 segundos = max(1, int(str(espera).strip()))
@@ -336,7 +347,7 @@ def aplicar_comandos(cache):
                 t["ligada"] = ordem["valor"]
 
 
-def ler_casa(tuya, cache):
+def listar_casa(tuya, cache):
     agora = time.time()
     casas = cache.get("casas")
     if not casas or agora - cache.get("casas_em", 0) >= VALE_CASAS:
@@ -344,15 +355,26 @@ def ler_casa(tuya, cache):
             {"id": str(c.get("home_id", "")), "comodos": {str(r.get("room_id")): str(r.get("name", "")) for r in tuya.lista(f"homes/{parte(c.get('home_id', ''))}/rooms", "rooms")}}
             for c in tuya.lista("homes/all", "homes")
         ]
-        cache["casas"], cache["casas_em"], cache["lista_em"] = casas, agora, 0
-    if agora - cache.get("lista_em", 0) >= VALE_LISTA:
-        cache["lista"] = [
-            {
-                "id": str(a.get("device_id", "")), "nome": str(a.get("name", "")), "categoria": str(a.get("category", "")),
-                "conectado": a.get("online") is True, "comodo": casa["comodos"].get(str(a.get("room_id", "")), ""),
-            }
-            for casa in casas for a in tuya.lista(f"homes/{parte(casa['id'])}/devices", "devices")
-        ]
+        cache["casas"], cache["casas_em"] = casas, agora
+    cache["lista"] = [
+        {
+            "id": str(a.get("device_id", "")), "nome": str(a.get("name", "")), "categoria": str(a.get("category", "")),
+            "conectado": a.get("online") is True, "comodo": casa["comodos"].get(str(a.get("room_id", "")), ""),
+        }
+        for casa in casas for a in tuya.lista(f"homes/{parte(casa['id'])}/devices", "devices")
+    ]
+
+
+def ler_casa(tuya, cache):
+    agora = time.time()
+    fresca = False
+    if not cache.get("lista") or agora - cache.get("lista_em", 0) >= VALE_LISTA:
+        try:
+            listar_casa(tuya, cache)
+            fresca = True
+        except Falha as e:
+            if e.codigo not in LIMITES or not cache.get("lista"):
+                raise
         cache["lista_em"] = agora
     modelos = ler_json("modelos.json")
     for a in cache["lista"]:
@@ -369,7 +391,7 @@ def ler_casa(tuya, cache):
                 modelos[a["id"]] = []
     gravar_json("modelos.json", modelos)
     antes = {a["id"]: a for a in cache.get("aparelhos", [])}
-    com_detalhe = [a for a in cache["lista"] if a["conectado"] and modelos.get(a["id"])]
+    com_detalhe = [a for a in cache["lista"] if not fresca or a["conectado"] and modelos.get(a["id"])]
     with ThreadPoolExecutor(3) as fila:
         def um(a):
             try:
