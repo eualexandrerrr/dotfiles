@@ -9,6 +9,7 @@ Item {
     property var spending: null
     property var monthData: null
     property string month: currentMonth()
+    property string latestMonth: currentMonth()
     property var pending: ({})
     property string failure
     property bool idle: false
@@ -80,6 +81,10 @@ Item {
     }
     function refreshSpending() {
         const current = currentMonth();
+        if (month === latestMonth) {
+            month = current;
+        }
+        latestMonth = current;
         shell.run(helper + " gastos " + current, out => {
             spending = parse(out);
             if (month === current) {
