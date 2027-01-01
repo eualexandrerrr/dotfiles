@@ -8,6 +8,7 @@ import re
 import socket
 import struct
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -42,6 +43,7 @@ VALE_CASAS = 3600
 VALE_LISTA = 1800
 LIMITES = ("429", "1110", "1111", "1113", "1199")
 FIRMA_COMANDO = 8
+LEITURA_BOA = 600
 
 NAO_EXISTE = "Esse aparelho não está mais na conta."
 ESTRANHA = "A Tuya respondeu de um jeito que não deu para entender."
@@ -79,7 +81,7 @@ def ler_json(nome, padrao=None):
 
 def gravar_json(nome, dado):
     destino = pasta_cache() / nome
-    novo = destino.with_name(f"{destino.name}.{os.getpid()}.novo")
+    novo = destino.with_name(f"{destino.name}.{os.getpid()}.{threading.get_ident()}.novo")
     with os.fdopen(os.open(novo, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
         json.dump(dado, f, ensure_ascii=False)
     os.replace(novo, destino)
@@ -412,6 +414,12 @@ def ler_casa(tuya, cache):
     cache["aparelhos"], cache["lido"] = aparelhos, int(agora * 1000)
 
 
+def resumo_em_pausa(cache):
+    if time.time() * 1000 - cache.get("lido", 0) < LEITURA_BOA * 1000:
+        return resumo(cache)
+    return resumo(cache, "pausa", MUITAS)
+
+
 def estado():
     with trava():
         cache = ler_json("estado.json")
@@ -419,7 +427,8 @@ def estado():
             tuya = Tuya()
             resta = pausado()
             if resta:
-                return resumo(cache, "pausa", MUITAS)
+                aplicar_comandos(cache)
+                return resumo_em_pausa(cache)
             if not cache.get("lido") or time.time() * 1000 - cache["lido"] >= 5000:
                 ler_casa(tuya, cache)
             aplicar_comandos(cache)
@@ -429,7 +438,7 @@ def estado():
             if e.situacao in ("nao_conectado", "chave_recusada"):
                 return resumo({}, e.situacao, str(e))
             aplicar_comandos(cache)
-            return resumo(cache, e.situacao, str(e))
+            return resumo_em_pausa(cache) if e.situacao == "pausa" else resumo(cache, e.situacao, str(e))
 
 
 def comandar(ident, codigo, valor):
