@@ -152,6 +152,11 @@ etapa_chrome() {
     if [[ -x $rice ]]; then
         "$rice" && ok "RiceExtension instalada no Chrome" || falha "RiceExtension nao instalada (falta npm run build?)"
     fi
+
+    local tchrome="$HOME/Apps/desktop/Termax-Chrome/instalar.sh"
+    if [[ -x $tchrome ]]; then
+        "$tchrome" && ok "Termax-Chrome instalada no Chrome e nas contas do Claude" || falha "Termax-Chrome nao instalada (cofre montado?)"
+    fi
 }
 
 # Extensao que nao existe no Open VSX: baixa o .vsix do marketplace da Microsoft (uso pessoal)
