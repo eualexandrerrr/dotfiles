@@ -168,12 +168,14 @@ yt-dlp
 lm_sensors
 
 [repo-oficial:apps]
+cabextract
 discord
 tor
 freerdp
 obsidian
 rclone
 spotify-launcher
+umu-launcher
 
 [repo-oficial:diagnostico]
 # Ferramental de medicao usado pra depurar GPU, disco e memoria desta maquina. Sem eles,
@@ -197,6 +199,7 @@ wayland-utils
 [aur]
 android-studio
 bun-bin
+chrome-remote-desktop
 claude-code
 google-chrome
 insync

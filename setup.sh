@@ -750,6 +750,16 @@ etapa_servicos() {
         falha "~/Apps/desktop/RicePanel ausente, ricepanel.service nao habilitado"
     fi
 
+    # Acesso remoto do Google: so liga se o registro deste PC veio do cofre ou da /home.
+    if compgen -G "$HOME/.config/chrome-remote-desktop/host#*.json" >/dev/null && [[ -x "$HOME/.config/area-remota/servidor.sh" ]]; then
+        /usr/bin/systemctl --user enable --now area-remota.service >/dev/null 2>&1 \
+            && sudo /usr/bin/systemctl enable --now "chrome-remote-desktop@$USER.service" >/dev/null 2>&1 \
+            && ok "acesso remoto do Google ligado" \
+            || falha "acesso remoto do Google nao ligou"
+    else
+        falha "acesso remoto sem registro: autorize em remotedesktop.google.com/headless"
+    fi
+
     # No Wayland o cliente nao escolhe onde nasce: o setBounds({x,y}) do Electron e
     # aceito pelo app e ignorado pelo compositor -- o painel loga que foi pro vertical
     # e o KWin mantem ele no ASUS. Entao quem prende e a regra de janela, do lado do KWin:
