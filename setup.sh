@@ -672,6 +672,12 @@ etapa_servicos() {
             || falha "temp-cleanup.timer nao habilitado"
     fi
 
+    if [[ -f "$HOME/Claude/ferramentas/mapa-codigo/vigia.mjs" ]]; then
+        /usr/bin/systemctl --user enable --now mapa-vigia.timer >/dev/null 2>&1 \
+            && ok "mapa-vigia.timer habilitado" \
+            || falha "mapa-vigia.timer nao habilitado"
+    fi
+
     if [[ -f "$HOME/Apps/desktop/RicePanel/nativo/Cargo.toml" ]]; then
         /usr/bin/systemctl --user enable ricepanel.service >/dev/null 2>&1 \
             && ok "ricepanel.service habilitado" \

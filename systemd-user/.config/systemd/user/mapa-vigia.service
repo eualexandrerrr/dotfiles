@@ -1,0 +1,9 @@
+[Unit]
+Description=Vigia do mapa do codigo: confere, testa e conserta
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=45min
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning %h/Claude/ferramentas/mapa-codigo/vigia.mjs

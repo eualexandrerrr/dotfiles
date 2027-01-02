@@ -1,0 +1,9 @@
+[Unit]
+Description=Vigia do mapa do codigo a cada 10 minutos
+
+[Timer]
+OnStartupSec=3min
+OnUnitInactiveSec=10min
+
+[Install]
+WantedBy=timers.target
