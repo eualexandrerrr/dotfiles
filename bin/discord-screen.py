@@ -8,7 +8,7 @@ PORTA, TOR = 19060, 19061
 CONTROLE = re.compile(r"gateway[a-z0-9-]*\.discord\.gg")
 PAISES = "{us},{ca},{nl},{de},{se},{ch},{fi}"
 PASTA = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "discord-screen"
-CAMINHOS, VALE, ESPERA = 4, 1800, 40
+CAMINHOS, MEDIDAS, PRAZO, VALE, ESPERA = 16, 3, 18, 1800, 40
 pronto, contador, atual = None, 0, None
 
 
@@ -50,18 +50,25 @@ async def pergunta(usuario, host, pedido):
         w.close()
 
 
+async def mede(usuario):
+    tempos = []
+    for _ in range(MEDIDAS):
+        inicio = time.monotonic()
+        await pergunta(usuario, "gateway.discord.gg", "GET /cdn-cgi/trace HTTP/1.1\r\nHost: gateway.discord.gg\r\nConnection: close\r\n\r\n")
+        tempos.append(time.monotonic() - inicio)
+    return sorted(tempos)[MEDIDAS // 2]
+
+
 async def prova(usuario):
-    inicio = time.monotonic()
     resposta = await pergunta(usuario, "gateway.discord.gg", "GET /?v=10&encoding=json HTTP/1.1\r\nHost: gateway.discord.gg\r\nUpgrade: websocket\r\n"
                               f"Connection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n")
     if " 101 " not in resposta.split("\r\n")[0]:
         raise OSError("o Discord recusou esta saída: " + resposta.split("\r\n")[0])
-    demora = time.monotonic() - inicio
     onde = re.search(r"^loc=(\w\w)", await pergunta(usuario, "cloudflare.com", "GET /cdn-cgi/trace HTTP/1.1\r\nHost: cloudflare.com\r\nConnection: close\r\n\r\n"), re.M)
     pais = onde[1] if onde else "?"
     if pais in ("BR", "?"):
         raise OSError(f"saída em {pais}")
-    return demora, pais, usuario
+    return await mede(usuario), pais, usuario
 
 
 async def escolhe():
@@ -69,12 +76,19 @@ async def escolhe():
     while True:
         novos = [f"d{contador + i}" for i in range(CAMINHOS)]
         contador += CAMINHOS
-        feitos = await asyncio.gather(*map(prova, novos), return_exceptions=True)
+        if atual:
+            novos.append(atual[2])
+        tarefas = [asyncio.create_task(prova(n)) for n in novos]
+        prontas, lentas = await asyncio.wait(tarefas, timeout=PRAZO)
+        for t in lentas:
+            t.cancel()
+        await asyncio.gather(*lentas, return_exceptions=True)
+        feitos = [t.exception() or t.result() for t in prontas]
         bons = sorted(f for f in feitos if isinstance(f, tuple))
         if bons:
             atual = bons[0]
             pronto.set()
-            diz(f"saída pronta: {atual[1]}, {atual[0]:.1f} s ({len(bons)} de {CAMINHOS} serviram)")
+            diz(f"saída pronta: {atual[1]}, {atual[0]:.2f} s, a pior {bons[-1][0]:.2f} s ({len(bons)} de {len(novos)} serviram)")
             return
         diz("nenhuma saída serviu:", *{str(f) or type(f).__name__ for f in feitos})
         await asyncio.sleep(5)
