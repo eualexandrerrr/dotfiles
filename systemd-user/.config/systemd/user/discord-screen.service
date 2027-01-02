@@ -1,0 +1,11 @@
+[Unit]
+Description=Screen sharing exit for Discord only
+After=network-online.target
+
+[Service]
+ExecStart=%h/.dotfiles/bin/discord-screen.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

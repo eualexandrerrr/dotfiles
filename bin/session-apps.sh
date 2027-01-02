@@ -56,7 +56,7 @@ restaurar() {
             printf '  %s nao esta mais instalado, pulando\n' "$id"
             continue
         fi
-        kstart "$id" >/dev/null 2>&1 && n=$((n+1))
+        kstart --application "$id" >/dev/null 2>&1 && n=$((n+1))
         # Chrome e Electron restauram as abas sozinhos; abrir em rajada faz os tres
         # brigarem por disco no primeiro segundo do login.
         sleep 1
