@@ -1,0 +1,10 @@
+[Unit]
+Description=Guarda as instrucoes e os ajustes em uso do Claude no repositorio privado
+ConditionPathExists=%h/Claude/ferramentas/guardar-maquina.sh
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=5min
+ExecStart=%h/Claude/ferramentas/guardar-maquina.sh

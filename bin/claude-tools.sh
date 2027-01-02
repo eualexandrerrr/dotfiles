@@ -3,7 +3,7 @@ set -uo pipefail
 
 NPM_PREFIX="${NPM_CONFIG_PREFIX:-$HOME/.npm-global}"
 VENV="${CRAWL4AI_VENV:-$HOME/.local/share/crawl4ai/venv}"
-PACOTES=(chrome-devtools-mcp @playwright/mcp obsidian-mcp @kaptionai/mcp-extension firebase-tools shadcn)
+PACOTES=(chrome-devtools-mcp @playwright/mcp obsidian-mcp @kaptionai/mcp-extension firebase-tools shadcn @google-cloud/spannercg)
 falhou=0
 
 ok()    { printf '  ok %s\n' "$*"; }

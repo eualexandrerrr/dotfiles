@@ -120,6 +120,7 @@ zsh-syntax-highlighting
 git-filter-repo
 rust
 rust-wasm
+clang
 docker
 docker-buildx
 docker-compose

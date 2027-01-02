@@ -1,0 +1,10 @@
+[Unit]
+Description=Guarda as instrucoes e os ajustes do Claude uma vez por dia
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

@@ -12,7 +12,7 @@ HOME = os.path.expanduser("~")
 PROXY = f"{HOME}/.dotfiles/bin/mcp-lazy.py"
 PYTHON = "/usr/bin/python3"
 CONFIGS = (f"{HOME}/.claude.json", f"{HOME}/.claude1/.claude.json")
-STATEFUL = {"maestro", "whatsapp"}
+IDLE = {"maestro": "3600", "whatsapp": "3600", "termax-chrome": "7200"}
 PER_DIR = {"firebase"}
 EXTRA_ARGS = {
     "playwright": [f"--config={HOME}/.dotfiles/bin/playwright-mcp.json"],
@@ -21,7 +21,7 @@ EXTRA_ARGS = {
 
 
 def idle_for(name):
-    return "3600" if name in STATEFUL else "600"
+    return IDLE.get(name, "600")
 
 
 def wrap(name, server):

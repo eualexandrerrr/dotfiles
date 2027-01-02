@@ -77,9 +77,10 @@ fi
 # trocaria elas por uma foto velha e deslogaria tudo. So entra o que esta faltando, que e o
 # caso que importa de verdade: home nova depois de perder o disco.
 # FORCAR=1 inverte, pra quando o pacote e que esta certo.
+# JA_VEIO: o que a primeira passada acabou de trazer do pendrive, que pode ser trocado pelo do repo.
 existentes=(); faltando=()
 for rel in "${entradas[@]}"; do
-    if [[ -e "$HOME/$rel" && ${FORCAR:-0} != 1 ]]; then existentes+=("$rel"); else faltando+=("$rel"); fi
+    if [[ -e "$HOME/$rel" && ${FORCAR:-0} != 1 ]] && ! grep -qxF -- "$rel" "${JA_VEIO:-/dev/null}"; then existentes+=("$rel"); else faltando+=("$rel"); fi
 done
 
 if (( ${#existentes[@]} )); then
@@ -116,3 +117,16 @@ chmod 700 "$HOME/.config/gh" 2>/dev/null || true
 chmod 600 "$HOME/.config/gh/hosts.yml" 2>/dev/null || true
 
 ok "$n itens restaurados"
+
+# A copia do pendrive pode ser mais velha que a do repo. Com a chave SSH que acabou de voltar o
+# repo ja abre: clona e passa de novo, trocando so o que veio do pendrive.
+if [[ -z ${JA_VEIO:-} && $cifrado != "$PRIVADO/segredos.tar.age" ]] \
+    && git clone --quiet "$REPO_PRIVADO" "$PRIVADO" 2>/dev/null \
+    && ! cmp -s "$cifrado" "$PRIVADO/segredos.tar.age"; then
+    ok "o repo tem um pacote mais novo, atualizando"
+    lista="$(mktemp)"
+    printf '%s\n' "${faltando[@]}" >"$lista"
+    desmontar_pendrive
+    JA_VEIO="$lista" bash "$0"
+    rm -f "$lista"
+fi

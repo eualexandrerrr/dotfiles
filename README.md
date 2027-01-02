@@ -19,14 +19,14 @@ Three scripts, that is all. All idempotent:
 | | what | when |
 |---|---|---|
 | `install.sh` | packages, driver, kernel, services, login manager | you touched `packages.txt` |
-| `setup.sh` | configures everything — no network | you touched a config |
+| `setup.sh` | configures everything; `projetos` clones the missing programs | you touched a config |
 | `reload.sh` | reloads the session already running | something drifted just now |
 
 After `install.sh`, reboot: the first graphical login runs the whole `setup.sh` by itself, once
 (`first-login.service`, log in `~/.local/state/dotfiles/first-login.log`), and tells you when to
 reboot again.
 
-`setup.sh` steps: `links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos termax equipe`.
+`setup.sh` steps: `links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console projetos claude chrome ricepanel vscode notificacoes painel janelas carteira tema termax servicos obscura equipe`.
 
 ## Kernel
 

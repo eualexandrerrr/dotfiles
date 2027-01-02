@@ -42,13 +42,21 @@ printf '  %s\n' "${itens[@]}"
 # Perfil de navegador nao e credencial: automacao (MCP) cria um dentro do Claude/.secrets e
 # ele sozinho tem ~94 MB, o que levava o pacote de 23 KB pra 39 MB -- e o git guarda TODA
 # versao, entao o repo privado incharia sem volta. O perfil vive na /home, que sobrevive.
-EXCLUIR=(--exclude=perfil-navegador --exclude=Cache --exclude=node_modules --exclude='*.log')
+# Fotos, copias de lotes e cache de video tambem ficam de fora: o GitHub recusa arquivo acima de 100 MB.
+EXCLUIR=(--exclude=perfil-navegador --exclude=Cache --exclude=WebKitCache --exclude=CacheStorage --exclude=node_modules --exclude='*.log'
+         --exclude='people-*.jpg' --exclude='guardado-*' --exclude='ligafoot-wiki-*')
 tar czf - -C "$HOME" "${EXCLUIR[@]}" "${itens[@]}" | age -r "$destinatario" -o "$PRIVADO/segredos.tar.age"
+if (( $(stat -c %s "$PRIVADO/segredos.tar.age") > 50000000 )); then
+    aviso "pacote acima de 50 MB, o GitHub pode recusar; veja o que engordou em ~/Claude/.secrets"
+fi
 ok "segredos.tar.age gravado ($(du -h "$PRIVADO/segredos.tar.age" | cut -f1))"
 
-cp "$PRIVADO/segredos.tar.age" "${CHAVE%/*}/segredos.tar.age"
-sync -f "${CHAVE%/*}"
-ok "copia do pacote atualizada no pendrive"
+if [[ -w ${CHAVE%/*} ]] && cp "$PRIVADO/segredos.tar.age" "${CHAVE%/*}/segredos.tar.age"; then
+    sync -f "${CHAVE%/*}"
+    ok "copia do pacote atualizada no pendrive"
+else
+    aviso "pendrive so para leitura: a copia de la ficou a antiga (o restore.sh busca a nova no repo)"
+fi
 
 # O repo privado ja tem .gitignore proprio (os .env reais ficam de fora). Nao
 # sobrescreve: so garante que o pacote cifrado nao caia numa regra ampla.

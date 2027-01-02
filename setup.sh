@@ -112,6 +112,24 @@ etapa_dns() {
     bash "$sh" || falha "dns-secure.sh"
 }
 
+etapa_projetos() {
+    log "programas proprios em ~/Apps/desktop"
+    bash "$DOTFILES_DIR/bin/desktop-repos.sh" \
+        && ok "Termax, extensoes, RicePanel e Obscura no lugar" \
+        || falha "faltou baixar algum programa; com o cofre restaurado rode: dot config projetos"
+}
+
+etapa_obscura() {
+    log "Obscura: navegador das sessoes do Claude"
+    local instalador="$HOME/Claude/ferramentas/obscura/instalar.sh"
+    [[ -x $HOME/.local/share/obscura/obscura ]] && { ok "Obscura ja instalado"; return; }
+    [[ -f $instalador && -d $HOME/Apps/desktop/Obscura ]] || { falha "Obscura ou ~/Claude nao clonado, fica para depois"; return; }
+    command -v cargo >/dev/null 2>&1 || { falha "cargo ausente: o Obscura nao compila"; return; }
+    bash "$instalador" \
+        && ok "Obscura compilado, testado e instalado" \
+        || falha "Obscura nao compilou, veja ~/.local/share/obscura/compilacao.log"
+}
+
 etapa_chrome() {
     log "Chrome: handler de link"
 
@@ -150,12 +168,19 @@ etapa_chrome() {
 
     local rice="$HOME/Apps/desktop/RiceExtension/scripts/instala-linux.sh"
     if [[ -x $rice ]]; then
+        local raiz_rice="$HOME/Apps/desktop/RiceExtension"
+        local chave_rice="$HOME/Claude/.secrets/rice-extension/chave.pem"
+        [[ -f $chave_rice ]] && export RICE_CHAVE="$chave_rice"
+        if [[ ! -f $raiz_rice/dist/Chrome/manifest.json ]]; then
+            (cd "$raiz_rice" && npm ci --legacy-peer-deps --no-fund --no-audit && npm run build) >/dev/null 2>&1 \
+                || falha "RiceExtension nao compilou"
+        fi
         "$rice" && ok "RiceExtension instalada no Chrome" || falha "RiceExtension nao instalada (falta npm run build?)"
     fi
 
     local tchrome="$HOME/Apps/desktop/Termax-Chrome/instalar.sh"
     if [[ -x $tchrome ]]; then
-        "$tchrome" && ok "Termax-Chrome instalada no Chrome e nas contas do Claude" || falha "Termax-Chrome nao instalada (cofre montado?)"
+        bash "$tchrome" && ok "Termax-Chrome instalada no Chrome e nas contas do Claude" || falha "Termax-Chrome nao instalada (cofre montado?)"
     fi
 }
 
@@ -230,10 +255,35 @@ etapa_claude() {
     local item
     for item in CLAUDE.md statusline.js mcp-doctor.js commands skills agents bin docs; do
         [[ -e "$fonte/$item" ]] || continue
-        cp -aL "$fonte/$item" "$HOME/.claude/" 2>/dev/null \
+        cp -aLu "$fonte/$item" "$HOME/.claude/" 2>/dev/null \
             && ok "~/.claude/$item" \
             || falha "~/.claude/$item nao copiado"
     done
+
+    # Conta 2: tudo que nao e login aponta para a conta 1.
+    local conta2="$HOME/.claude1"
+    mkdir -p "$HOME/.claude/"{plugins,projects} "$conta2/projects"
+    chmod 700 "$HOME/.claude" "$conta2"
+    for item in agents bin commands docs mcp-doctor.js plugins skills statusline.js; do
+        [[ -e $HOME/.claude/$item && ! -e $conta2/$item && ! -L $conta2/$item ]] || continue
+        ln -s "$HOME/.claude/$item" "$conta2/$item" || falha "conta 2: $item nao ligado"
+    done
+    for item in CLAUDE.md settings.json; do
+        [[ -e $conta2/$item ]] || cp "$HOME/.claude/$item" "$conta2/$item"
+    done
+
+    local mcp="$HOME/Claude/ferramentas/mcp-contas.mjs"
+    if [[ -f $mcp ]]; then
+        node "$mcp" aplicar \
+            && ok "servidores MCP registrados nas duas contas" \
+            || falha "servidores MCP: rode node $mcp aplicar"
+    fi
+
+    local mapa="$HOME/Claude/ferramentas/mapa-codigo/mapa"
+    if [[ -f $mapa ]]; then
+        mkdir -p "$HOME/.local/bin"
+        ln -sfn "$mapa" "$HOME/.local/bin/mapa" && ok "comando mapa no lugar"
+    fi
 
     python3 -ISE "$DOTFILES_DIR/bin/mcp-lazy-apply.py" \
         && ok "servidores MCP so ligam quando usados" \
@@ -686,6 +736,12 @@ etapa_servicos() {
             || falha "mapa-vigia.timer nao habilitado"
     fi
 
+    if [[ -x "$HOME/Claude/ferramentas/guardar-maquina.sh" ]]; then
+        /usr/bin/systemctl --user enable --now maquina-guardar.timer >/dev/null 2>&1 \
+            && ok "maquina-guardar.timer habilitado" \
+            || falha "maquina-guardar.timer nao habilitado"
+    fi
+
     if [[ -f "$HOME/Apps/desktop/RicePanel/nativo/Cargo.toml" ]]; then
         /usr/bin/systemctl --user enable ricepanel.service >/dev/null 2>&1 \
             && ok "ricepanel.service habilitado" \
@@ -716,7 +772,7 @@ etapa_servicos() {
         || falha "nao consegui mascarar o drkonqi-coredump-pickup"
 }
 
-ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console chrome ricepanel vscode claude notificacoes painel janelas carteira tema servicos termax equipe)
+ETAPAS=(links home perfil arquivos sistema graficos wallpaper energia teclado atalhos audio dns console projetos claude chrome ricepanel vscode notificacoes painel janelas carteira tema termax servicos obscura equipe)
 
 if [[ ${1:-} == --lista ]]; then
     printf 'etapas: %s\n' "${ETAPAS[*]}"
